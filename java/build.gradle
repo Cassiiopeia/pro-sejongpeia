@@ -1,6 +1,6 @@
 plugins {
 	id 'java-library'
-	id 'org.springframework.boot' version '4.1.2'
+	id 'org.springframework.boot' version '4.2.0'
 	// Maven Central 배포 (0.36+ 는 Gradle 9 필요 > wrapper 8.14 에 맞춰 0.35.0)
 	id 'com.vanniktech.maven.publish' version '0.37.0'
 }
@@ -44,7 +44,7 @@ dependencies {
 	implementation 'com.squareup.okhttp3:okhttp-urlconnection:5.5.1'
 
 	// HTML Parser (Jsoup)
-	implementation 'org.jsoup:jsoup:1.23.2'
+	implementation 'org.jsoup:jsoup:1.24.1'
 
 	// JSON Parser (Jackson)
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
