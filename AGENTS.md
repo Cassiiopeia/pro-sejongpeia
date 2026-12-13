@@ -37,7 +37,7 @@ python3 scripts/check-api-index.py                             # spec/api-index.
 python3 scripts/check-fixed-values.py                          # no fixed dates or project versions in README and site docs outside code blocks
 python3 scripts/test_release_workflows.py                      # release dispatch option + no stored secrets in the release PR workflow
 python3 scripts/probe-public-data.py --offline                 # shape probe on fixtures (no network)
-cd website && npm ci && npm run build && node scripts/check-links.mjs   # docs site + link check
+cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node scripts/check-links.mjs   # docs site + link check
 ```
 
 ## Add a new public data source (7 steps, details in `CONTRIBUTING.md` and `website/.../contribute/add-data-source`)
