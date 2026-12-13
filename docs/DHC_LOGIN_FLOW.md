@@ -355,4 +355,4 @@ sejong:
 ## 🔗 관련 문서
 
 - [SIS 로그인 플로우](SIS_LOGIN_FLOW.md) - 학사정보시스템 인증 상세
-- [README](../README.md) - 라이브러리 사용 가이드
+- [README](../README.ko.md) - 라이브러리 사용 가이드

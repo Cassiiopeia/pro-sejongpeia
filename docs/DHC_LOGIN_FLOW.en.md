@@ -362,4 +362,4 @@ The Sejong University portal's SSL certificate can have intermittent problems. Y
 ## 🔗 Related Documents
 
 - [SIS Login Flow](SIS_LOGIN_FLOW.en.md) - SIS (academic information system) authentication details
-- [README](../README.en.md) - Library usage guide
+- [README](../README.md) - Library usage guide

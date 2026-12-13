@@ -20,7 +20,7 @@ VERSION_FILE_PATH = REPOSITORY_ROOT / "version.yml"
 
 # 점검 대상 (git 추적 파일 기준 경로 패턴)
 TARGET_PATTERNS = (
-    "README.md", "README.en.md", "python/README.md", "node/README.md",
+    "README.md", "README.ko.md", "python/README.md", "node/README.md",
     "website/src/content/docs/*", "website/src/components/*", "website/src/i18n/*",
 )
 CHECKED_EXTENSIONS = (".md", ".mdx", ".astro", ".ts")
@@ -34,8 +34,7 @@ CURRENT_VERSION_PATTERN = re.compile(r'^version:\s*"?([0-9]+(?:\.[0-9]+)+)"?', r
 
 # 예외 (경로 패턴, 줄에 포함된 글자, 이유): 새로 추가할 때는 이유를 반드시 적는다
 ALLOWED_VALUES = (
-    ("README.md", "최신 버전 :", "README 버전 워크플로우(PROJECT-COMMON-README-VERSION-UPDATE)가 이 줄을 배포마다 갱신함"),
-    ("README.en.md", "Latest version", "README 버전 워크플로우가 이 줄을 배포마다 갱신함"),
+    ("README.md", "Latest version", "README 버전 워크플로우가 이 줄을 배포마다 갱신함"),
 )
 
 

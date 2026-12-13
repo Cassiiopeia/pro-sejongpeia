@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest(26.04)에는 Python 3.9 가 없어 24.04 고정
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

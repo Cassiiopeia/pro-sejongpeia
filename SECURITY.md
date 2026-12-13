@@ -6,7 +6,7 @@
 
 ## 지원 버전
 
-가장 최근 배포 버전만 보안 수정을 받습니다 ([README](README.md)의 Maven Central, PyPI, npm 배지 참고).
+가장 최근 배포 버전만 보안 수정을 받습니다 ([README](README.ko.md)의 Maven Central, PyPI, npm 배지 참고).
 
 ## 취약점 신고
 
@@ -32,7 +32,7 @@
 
 This library handles Sejong University portal passwords, so security reports are taken seriously.
 
-- **Supported versions**: only the latest released version (see the Maven Central, PyPI and npm badges in the [README](README.en.md)) receives security fixes.
+- **Supported versions**: only the latest released version (see the Maven Central, PyPI and npm badges in the [README](README.md)) receives security fixes.
 - **Reporting**: do not open a public issue. Report privately from the [Security tab](https://github.com/Cassiiopeia/pro-sejongpeia/security) via **Report a vulnerability** ([direct link](https://github.com/Cassiiopeia/pro-sejongpeia/security/advisories/new)). Describe the issue, affected version and steps to reproduce.
 - Never include real student IDs, passwords or other personal data. Use placeholders.
 - You can expect a first response within 7 days. Once a fix is released, the advisory is published with credit to the reporter unless you prefer to stay anonymous.
