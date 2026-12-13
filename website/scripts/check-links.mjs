@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toPageUrlPath } from './page-url.mjs';
 
 const DIST_DIRECTORY = fileURLToPath(new URL('../dist/', import.meta.url));
 const BASE_PATH = '/pro-sejongpeia';
@@ -33,7 +34,7 @@ function collectAnchors(htmlFile) {
 const problems = [];
 const htmlFiles = listHtmlFiles(DIST_DIRECTORY);
 for (const htmlFile of htmlFiles) {
-  const pageUrlPath = BASE_PATH + '/' + htmlFile.slice(DIST_DIRECTORY.length).replace(/index\.html$/, '');
+  const pageUrlPath = toPageUrlPath(BASE_PATH, DIST_DIRECTORY, htmlFile);
   const html = readFileSync(htmlFile, 'utf8');
   for (const match of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const reference = match[1];
