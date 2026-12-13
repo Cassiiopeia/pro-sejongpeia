@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""릴리스 워크플로우 점검: 배포 실행 옵션과 PR 트리거 워크플로우의 시크릿 차단 (네트워크 없음)"""
+
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOWS = ROOT / ".github" / "workflows"
+SCRIPT = ".github/scripts/dispatch_release_workflows.sh"
+CHANGELOG = WORKFLOWS / "PROJECT-COMMON-AUTO-CHANGELOG-CONTROL.yaml"
+DEFAULTS = re.search(r'^DEFAULT_WORKFLOWS="([^"]+)"', (ROOT / SCRIPT).read_text(encoding="utf-8"), re.M).group(1).split()
+# Windows 의 bash.exe(WSL) 대신 Git Bash 를 사용
+BASH = next(str(parent / "bin" / "bash.exe") for parent in Path(shutil.which("git")).parents
+            if (parent / "bin" / "bash.exe").exists()) if os.name == "nt" else "bash"
+
+
+def dispatch(value=None, fail="", arguments=("deploy",)):
+    """가짜 gh 로 스크립트를 실행 > (종료 코드, 호출 목록)"""
+    with tempfile.TemporaryDirectory() as directory:
+        log = Path(directory, "calls.log")
+        stub = 'gh() { echo "$*" >> "$GH_LOG"; [ "$3" != "$GH_FAIL" ]; }; export -f gh; '
+        environment = dict(os.environ, GH_LOG=log.as_posix(), GH_FAIL=fail)
+        environment.pop("RELEASE_DISPATCH_WORKFLOWS", None)
+        if value is not None:
+            environment["RELEASE_DISPATCH_WORKFLOWS"] = value
+        result = subprocess.run([BASH, "-c", stub + f'bash {SCRIPT} "$@"', "-", *arguments],
+                                cwd=ROOT, env=environment, capture_output=True)
+        calls = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+        return result.returncode, calls
+
+
+def run_calls(names):
+    return [f"workflow run {name} --ref deploy" for name in names]
+
+
+class DispatchOptionTest(unittest.TestCase):
+    def test_unset_and_blank_use_defaults(self):
+        for value in (None, "", "  \n "):
+            self.assertEqual(dispatch(value), (0, run_calls(DEFAULTS)), repr(value))
+
+    def test_override_with_spaces_commas_and_newlines(self):
+        for value in ("a.yml b.yaml", "a.yml,b.yaml", "a.yml\r\nb.yaml\n"):
+            self.assertEqual(dispatch(value), (0, run_calls(["a.yml", "b.yaml"])), repr(value))
+
+    def test_none_disables(self):
+        self.assertEqual(dispatch("none"), (0, []))
+
+    def test_invalid_name_runs_nothing(self):
+        for value in ("a.yml ../x.yml", "a.yml --repo", "none a.yml", "*"):
+            self.assertEqual(dispatch(value), (2, []), value)
+
+    def test_one_failure_keeps_going_and_fails(self):
+        self.assertEqual(dispatch("a.yml b.yml", fail="a.yml"), (1, run_calls(["a.yml", "b.yml"])))
+
+    def test_branch_is_required(self):
+        code, calls = dispatch(arguments=())
+        self.assertNotEqual(code, 0)
+        self.assertEqual(calls, [])
+
+
+class WorkflowContractTest(unittest.TestCase):
+    def test_default_workflows_can_be_dispatched(self):
+        for name in DEFAULTS:
+            self.assertRegex((WORKFLOWS / name).read_text(encoding="utf-8"), r"(?m)^  workflow_dispatch:", name)
+
+    def test_every_deploy_publisher_is_in_defaults(self):
+        for path in WORKFLOWS.glob("*.y*ml"):
+            text = path.read_text(encoding="utf-8")
+            publishes = "PUBLISH" in path.name or "RELEASE" in path.name or "README-VERSION" in path.name
+            if publishes and re.search(r'branches: \["deploy"\]', text):
+                self.assertIn(path.name, DEFAULTS)
+
+    def test_no_pull_request_target(self):
+        for path in WORKFLOWS.glob("*.y*ml"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)^\s+pull_request_target:", path.name)
+
+    def test_release_pr_workflow_uses_only_the_job_token(self):
+        text = CHANGELOG.read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"secrets\.([A-Za-z_][A-Za-z0-9_]*)", text)), {"GITHUB_TOKEN"})
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", text)
+        self.assertIn("github.event.pull_request.head.ref == github.event.repository.default_branch", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

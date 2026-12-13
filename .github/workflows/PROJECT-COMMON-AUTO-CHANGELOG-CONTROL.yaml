@@ -7,9 +7,12 @@
 # 자동으로 감지하고 파싱하여 CHANGELOG.json과 CHANGELOG.md를 업데이트합니다.
 #
 # ===================================================================
-# 🔑 필수 GitHub Secrets
+# 🔑 저장된 Secret 을 쓰지 않음 (GITHUB_TOKEN 만 사용)
 # ===================================================================
-# _GITHUB_PAT_TOKEN: PR 머지용 PAT (권한: repo)
+# GitHub 가 공개 레포의 pull_request_target 을 기본 차단하므로 pull_request 를 씀.
+# 같은 레포의 기본 브랜치에서 올린 PR 만 실행 (fork PR 은 모든 job 이 건너뜀).
+# GITHUB_TOKEN 푸시는 push 트리거가 뜨지 않아 배포 워크플로우를 workflow_dispatch 로 실행:
+#   .github/scripts/dispatch_release_workflows.sh (목록은 저장소 변수 RELEASE_DISPATCH_WORKFLOWS)
 # ===================================================================
 #
 # 작동 방식:
@@ -18,17 +21,12 @@
 # 3. CodeRabbit Summary 요청 후 최대 10분 대기
 # 4. Summary 내용을 파싱하여 CHANGELOG 파일들 업데이트
 # 5. PR 자동 머지 후 배포 트리거
-#
-# API Rate Limit 참고:
-# - GITHUB_TOKEN: 1,000 요청/시간/레포 (Actions 내)
-# - PAT: 5,000 요청/시간/계정
-# - 이 워크플로우 예상 사용량: ~130회/실행
 # ===================================================================
 
 name: AUTO UPDATE PROJECT CHANGELOG
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened]
     branches: ["deploy"]
 
@@ -40,6 +38,8 @@ jobs:
   # Job 1: CodeRabbit Summary 감지 및 파싱
   detect-and-parse:
     name: CodeRabbit Summary 감지 및 파싱
+    # 이 조건이 거짓이면 뒤 job 도 모두 건너뜀
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == github.event.repository.default_branch
     runs-on: ubuntu-latest
     outputs:
       summary_found: ${{ steps.detect_summary.outputs.summary_found }}
@@ -73,7 +73,7 @@ jobs:
             echo "already_found=true" >> $GITHUB_OUTPUT
           else
             echo "🗑️ PR #$PR_NUMBER 본문 초기화 중..."
-            curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+            curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
                  -H "Content-Type: application/json" \
                  -X PATCH \
                  -d '{"body": ""}' \
@@ -142,7 +142,7 @@ jobs:
           TODAY=$(date '+%Y%m%d')
           NEW_TITLE="🚀 Deploy ${TODAY}-v${VERSION}"
 
-          curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+          curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
                -H "Content-Type: application/json" \
                -X PATCH \
                -d "{\"title\": \"${NEW_TITLE}\"}" \
@@ -156,7 +156,7 @@ jobs:
         run: |
           PR_NUMBER=${{ github.event.pull_request.number }}
 
-          curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+          curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
                -H "Content-Type: application/json" \
                -X POST \
                -d '{"body": "@coderabbitai summary"}' \
@@ -326,7 +326,7 @@ jobs:
 
           # PR 본문에 업데이트
           ESCAPED=$(cat pr_body.md | jq -Rs .)
-          curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+          curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
                -H "Content-Type: application/json" \
                -X PATCH \
                -d "{\"body\": $ESCAPED}" \
@@ -456,6 +456,10 @@ jobs:
   merge-and-deploy:
     name: PR 머지 및 배포 트리거
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
     needs: [detect-and-parse, fallback-summary, update-changelog]
     if: |
       always() &&
@@ -466,8 +470,9 @@ jobs:
       - name: 저장소 체크아웃
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets._GITHUB_PAT_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Git 설정
         run: |
@@ -476,7 +481,7 @@ jobs:
 
       - name: PR 브랜치 최신화
         env:
-          GH_TOKEN: ${{ secrets._GITHUB_PAT_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PR_HEAD=$(gh pr view ${{ github.event.pull_request.number }} --json headRefName -q .headRefName)
           PR_BASE=$(gh pr view ${{ github.event.pull_request.number }} --json baseRefName -q .baseRefName)
@@ -514,7 +519,7 @@ jobs:
             exit 1
           fi
 
-          # deploy 브랜치에 푸시 (다른 워크플로우 트리거)
+          # deploy 브랜치에 푸시 (배포 워크플로우는 다음 단계에서 실행)
           # Race Condition 방지: pull-rebase 후 push (최대 3회 재시도)
           echo "🚀 $PR_BASE 브랜치에 푸시 중..."
           MAX_RETRIES=3
@@ -527,7 +532,7 @@ jobs:
 
             if git push origin $PR_BASE; then
               PUSH_SUCCESS=true
-              echo "✅ $PR_BASE 브랜치에 푸시 완료 (배포 워크플로우 트리거됨)"
+              echo "✅ $PR_BASE 브랜치에 푸시 완료 "
               break
             else
               echo "⚠️ Push 실패, remote 변경사항 동기화 중..."
@@ -546,154 +551,25 @@ jobs:
             exit 1
           fi
 
+      - name: 배포 워크플로우 실행
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_DISPATCH_WORKFLOWS: ${{ vars.RELEASE_DISPATCH_WORKFLOWS }}
+        run: bash .github/scripts/dispatch_release_workflows.sh "${{ github.event.pull_request.base.ref }}"
+
       - name: 자동 PR Merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
-          
-          # PAT 토큰 존재 여부 확인
-          if [ -z "${{ secrets._GITHUB_PAT_TOKEN }}" ]; then
-            PAT_AVAILABLE="false"
-          else
-            PAT_AVAILABLE="true"
-          fi
-          
-          # PR 상태 확인
-          PR_STATE=$(gh pr view $PR_NUMBER --json state,mergeable -q '.state + "," + (.mergeable | tostring)')
-          PR_STATE_VALUE=$(echo "$PR_STATE" | cut -d',' -f1)
-          PR_MERGEABLE=$(echo "$PR_STATE" | cut -d',' -f2)
-
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo "📋 PR 상태 확인:"
-          echo "  • 상태: $PR_STATE_VALUE"
-          echo "  • 병합 가능: $PR_MERGEABLE"
-          echo "  • PAT 토큰 사용 가능: $PAT_AVAILABLE"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-          if [ "$PR_STATE_VALUE" = "CLOSED" ] || [ "$PR_STATE_VALUE" = "MERGED" ]; then
-            echo "✅ PR이 이미 닫혔거나 병합되었습니다"
-            exit 0
-          fi
-
-          if [ "$PR_MERGEABLE" != "true" ]; then
-            echo "⚠️ PR을 GitHub API로 병합할 수 없습니다"
-            echo "💡 이미 'PR 브랜치 최신화' 단계에서 변경사항이 deploy 브랜치에 적용되었습니다"
-            echo "📝 PR 상태를 업데이트합니다..."
-            
-            # PR에 댓글 추가
-            export GH_TOKEN=${{ secrets.GITHUB_TOKEN }}
-            gh pr comment $PR_NUMBER --body "✅ 변경사항이 자동으로 deploy 브랜치에 적용되었습니다. PR을 수동으로 닫아주세요."
-            
-            echo "✅ PR 상태 업데이트 완료"
-            exit 0
-          fi
-
-          # 머지 성공 여부 추적 변수
-          MERGE_SUCCESS="false"
-
-          # 1차 시도: GITHUB_TOKEN으로 머지 시도 (--admin 없이)
-          echo ""
-          echo "🔀 1차 시도: GITHUB_TOKEN으로 PR 병합 중..."
-          export GH_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          
-          MERGE_OUTPUT=$(gh pr merge $PR_NUMBER --merge --delete-branch=false 2>&1)
-          MERGE_EXIT_CODE=$?
-          
-          if [ $MERGE_EXIT_CODE -eq 0 ] && echo "$MERGE_OUTPUT" | grep -q "merged\|Merged"; then
-            echo "✅ GITHUB_TOKEN으로 PR 병합 성공"
-            MERGE_SUCCESS="true"
-          else
-            echo "⚠️ GITHUB_TOKEN으로 병합 실패"
-            echo "   출력: $MERGE_OUTPUT"
-            
-            # PR 상태 재확인 (다른 프로세스가 머지했을 수 있음)
-            PR_STATE_CHECK=$(gh pr view $PR_NUMBER --json state -q .state)
-            if [ "$PR_STATE_CHECK" = "MERGED" ]; then
-              echo "✅ PR이 이미 머지되었습니다"
-              MERGE_SUCCESS="true"
-            fi
-          fi
-
-          # 2차 시도: PAT 토큰으로 재시도 (--admin 플래그 사용)
-          if [ "$MERGE_SUCCESS" = "false" ] && [ "$PAT_AVAILABLE" = "true" ]; then
-            echo ""
-            echo "🔀 2차 시도: PAT 토큰으로 PR 병합 중 (--admin 플래그 사용)..."
-            export GH_TOKEN=${{ secrets._GITHUB_PAT_TOKEN }}
-            
-            MERGE_OUTPUT=$(gh pr merge $PR_NUMBER --merge --admin --delete-branch=false 2>&1)
-            MERGE_EXIT_CODE=$?
-            
-            if [ $MERGE_EXIT_CODE -eq 0 ] && echo "$MERGE_OUTPUT" | grep -q "merged\|Merged"; then
-              echo "✅ PAT 토큰으로 PR 병합 성공"
-              MERGE_SUCCESS="true"
-            else
-              echo "❌ PAT 토큰으로도 병합 실패"
-              echo "   출력: $MERGE_OUTPUT"
-              
-              # PR 상태 재확인
-              PR_STATE_CHECK=$(gh pr view $PR_NUMBER --json state -q .state)
-              if [ "$PR_STATE_CHECK" = "MERGED" ]; then
-                echo "✅ PR이 이미 머지되었습니다"
-                MERGE_SUCCESS="true"
-              fi
-            fi
-          fi
-
-          # 최종 실패 처리
-          if [ "$MERGE_SUCCESS" = "false" ]; then
-            echo ""
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo "❌ PR 자동 병합 실패"
-            echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            
-            if [ "$PAT_AVAILABLE" = "false" ]; then
-              echo ""
-              echo "⚠️ PAT 토큰이 설정되어 있지 않습니다."
-              echo ""
-              echo "📋 해결 방법:"
-              echo "1. GitHub에서 Personal Access Token 생성"
-              echo "   - https://github.com/settings/tokens"
-              echo "   - 권한: repo (전체 권한)"
-              echo ""
-              echo "2. Repository Secrets에 등록"
-              echo "   - Settings > Secrets and variables > Actions"
-              echo "   - New repository secret"
-              echo "   - Name: _GITHUB_PAT_TOKEN"
-              echo "   - Value: 생성한 토큰"
-              echo ""
-              echo "또는"
-              echo ""
-              echo "3. Branch Protection Rules 조정"
-              echo "   - Settings > Branches > Branch protection rules"
-              echo "   - 'Allow specified actors to bypass required pull requests'"
-              echo "   - GitHub Actions bot을 예외로 추가"
-              echo ""
-            else
-              echo ""
-              echo "⚠️ GITHUB_TOKEN과 PAT 토큰 모두로 병합에 실패했습니다."
-              echo ""
-              echo "📋 가능한 원인:"
-              echo "1. Branch Protection Rules가 너무 엄격함"
-              echo "2. PR에 충돌이 있음"
-              echo "3. 필수 상태 체크가 통과하지 않음"
-              echo "4. 필수 리뷰 승인이 없음"
-              echo ""
-            fi
-            
-            # PR에 댓글 추가
-            export GH_TOKEN=${{ secrets.GITHUB_TOKEN }}
-            ERROR_COMMENT="❌ 자동 병합 실패. 수동으로 병합해주세요."
-            if [ "$PAT_AVAILABLE" = "false" ]; then
-              ERROR_COMMENT="❌ 자동 병합 실패: PAT 토큰이 설정되어 있지 않습니다. Settings > Secrets에 \`_GITHUB_PAT_TOKEN\`을 등록하거나 Branch Protection Rules에서 GitHub Actions bot을 예외로 추가해주세요."
-            fi
-            gh pr comment $PR_NUMBER --body "$ERROR_COMMENT"
-            
-            exit 1
-          fi
-          
-          echo ""
-          echo "✅ PR 자동 병합 완료"
+          # deploy 푸시로 이미 MERGED 가 됐으면 끝, 아니면 API 로 병합
+          STATE=$(gh pr view "$PR_NUMBER" --json state -q .state)
+          if [ "$STATE" != "OPEN" ]; then echo "[release] PR already $STATE"; exit 0; fi
+          if gh pr merge "$PR_NUMBER" --merge --delete-branch=false; then exit 0; fi
+          sleep 10
+          if [ "$(gh pr view "$PR_NUMBER" --json state -q .state)" = "MERGED" ]; then exit 0; fi
+          gh pr comment "$PR_NUMBER" --body "❌ 자동 병합 실패. 수동으로 병합해주세요."
+          exit 1
 
       - name: 배포 완료 알림
         run: |

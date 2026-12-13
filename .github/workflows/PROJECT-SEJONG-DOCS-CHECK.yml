@@ -9,6 +9,9 @@ on:
     paths:
       - "**.md"
       - "scripts/check-docs.py"
+      - "scripts/test_release_workflows.py"
+      - ".github/scripts/dispatch_release_workflows.sh"
+      - ".github/workflows/**"
       - "scripts/sync-diagrams.py"
       - "docs/assets/diagrams/**"
       - "scripts/check-fixed-values.py"
@@ -24,6 +27,9 @@ on:
     paths:
       - "**.md"
       - "scripts/check-docs.py"
+      - "scripts/test_release_workflows.py"
+      - ".github/scripts/dispatch_release_workflows.sh"
+      - ".github/workflows/**"
       - "scripts/sync-diagrams.py"
       - "docs/assets/diagrams/**"
       - "scripts/check-fixed-values.py"
@@ -53,3 +59,5 @@ jobs:
         run: python scripts/check-api-index.py
       - name: Check fixed dates and project versions in user-facing docs
         run: python scripts/check-fixed-values.py
+      - name: Test release workflows
+        run: python scripts/test_release_workflows.py
