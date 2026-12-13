@@ -91,6 +91,13 @@ class WorkflowContractTest(unittest.TestCase):
             text = (WORKFLOWS / name).read_text(encoding="utf-8")
             self.assertIn('branches-ignore: ["deploy"]', text, name)
 
+    def test_label_sync_reads_the_label_file(self):
+        # ghaction-github-labeler v7 은 입력 이름이 files (yaml-file 은 무시되고 실패)
+        text = (WORKFLOWS / "PROJECT-COMMON-SYNC-ISSUE-LABELS.yaml").read_text(encoding="utf-8")
+        self.assertIn("files: .github/config/issue-labels.yml", text)
+        self.assertNotIn("yaml-file:", text)
+        self.assertIn('branches: ["main"]', text)
+
     def test_workflow_commits_do_not_skip_ci(self):
         # [skip ci] 가 HEAD 면 pull_request 워크플로우(릴리스)가 실행되지 않음
         for path in WORKFLOWS.glob("*.y*ml"):
