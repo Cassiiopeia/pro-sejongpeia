@@ -12,15 +12,13 @@ const copy = LANDING_COPY[locale].firstCall;
 // 코드 예시: docs/INTEGRATION_EXAMPLES, README 의 검증된 호출 형태 (코드 주석만 언어별)
 const termComment = locale === 'ko' ? '학부, 학기 값은 학교 값' : 'undergraduate, term values are the school\'s';
 const springComment = locale === 'ko' ? 'Spring 에서는 빈으로 주입' : 'inject it as a bean in Spring';
-const javaAuth = `// build.gradle: implementation "kr.suhsaechan:sejongpeia:<version>"   (latest: central.sonatype.com/artifact/kr.suhsaechan/sejongpeia)
-SejongAuthResult result = sejongAuthEngine.authenticate("21011234", "${copy.passwordPlaceholder}");
+const javaAuth = `SejongAuthResult result = sejongAuthEngine.authenticate("21011234", "${copy.passwordPlaceholder}");
 result.getName();    // "홍길동"
 result.getMajor();   // "컴퓨터공학과"`;
 const javaPublic = `SejongPublicData publicData = new SejongPublicData();   // ${springComment}
 List<Department> departments = publicData.departments("20", "2026", "20");   // ${termComment}`;
 
-const pythonAuth = `# pip install pro-sejongpeia
-from sejongpeia import authenticate
+const pythonAuth = `from sejongpeia import authenticate
 
 result = authenticate("21011234", "${copy.passwordPlaceholder}")
 print(result.name, result.major)`;
@@ -29,8 +27,7 @@ const pythonPublic = `from sejongpeia import SejongPublicData
 public_data = SejongPublicData()
 departments = public_data.departments("20", "2026", "20")   # ${termComment}`;
 
-const nodeAuth = `// npm install pro-sejongpeia
-import { authenticate } from 'pro-sejongpeia';
+const nodeAuth = `import { authenticate } from 'pro-sejongpeia';
 
 const result = await authenticate('21011234', '${copy.passwordPlaceholder}');
 console.log(result.name, result.major);`;
@@ -39,10 +36,12 @@ const nodePublic = `import { SejongPublicData } from 'pro-sejongpeia';
 const publicData = new SejongPublicData();
 const departments = await publicData.departments({ categoryCode: '20', year: '2026', semesterCode: '20' });`;
 
+const javaInstall = `implementation "kr.suhsaechan:sejongpeia:<version>"   // build.gradle`;
+
 const snippets = [
-  { label: 'Java', lang: 'java', auth: javaAuth, publicCode: javaPublic },
-  { label: 'Python', lang: 'python', auth: pythonAuth, publicCode: pythonPublic },
-  { label: 'Node.js', lang: 'js', auth: nodeAuth, publicCode: nodePublic },
+  { label: 'Java', lang: 'java', install: javaInstall, installLang: 'groovy', auth: javaAuth, publicCode: javaPublic },
+  { label: 'Python', lang: 'python', install: 'pip install pro-sejongpeia', installLang: 'bash', auth: pythonAuth, publicCode: pythonPublic },
+  { label: 'Node.js', lang: 'js', install: 'npm install pro-sejongpeia', installLang: 'bash', auth: nodeAuth, publicCode: nodePublic },
 ];
 ---
 
@@ -53,6 +52,8 @@ const snippets = [
     {
       snippets.map((snippet) => (
         <TabItem label={snippet.label}>
+          <p class="landing-code-label">{copy.installLabel}</p>
+          <Code code={snippet.install} lang={snippet.installLang} />
           <p class="landing-code-label">{copy.publicLabel}</p>
           <Code code={snippet.publicCode} lang={snippet.lang} />
           <p class="landing-code-label">{copy.authLabel}</p>

@@ -38,7 +38,7 @@ export interface LandingCopy {
     visualResultComment: string;
     latestVersionLabel: string;
   };
-  firstCall: { title: string; lead: string; authLabel: string; publicLabel: string; note: string; passwordPlaceholder: string };
+  firstCall: { title: string; lead: string; installLabel: string; authLabel: string; publicLabel: string; note: string; passwordPlaceholder: string };
   demo: {
     title: string;
     lead: string;

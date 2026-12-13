@@ -44,11 +44,16 @@ function documentUrl(locale, slug) {
   return `${SITE_ROOT_URL}${locale === 'en' ? 'en/' : ''}${slug === LANDING_DOCUMENT ? '' : `${slug}/`}`;
 }
 
+// CRLF 체크아웃(Windows)에서도 같은 결과가 나오게 LF 로 읽기
+function readText(filePath) {
+  return readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+}
+
 // 프론트매터 title, description 과 본문 분리 (따옴표로 감싼 값 허용)
 function readDocument(locale, slug) {
   const filePath = documentPath(locale, slug);
   if (!filePath) throw new Error(`document not found: ${locale} ${slug}`);
-  const text = readFileSync(filePath, 'utf8');
+  const text = readText(filePath);
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) throw new Error(`frontmatter missing: ${filePath}`);
   const field = (name) => (match[1].match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2');
@@ -88,7 +93,7 @@ function convertMdxToMarkdown(document) {
 }
 
 function readDiagramAltText(name, locale) {
-  const source = readFileSync(join(DIAGRAM_DIRECTORY, `${name}.${locale}.mmd`), 'utf8');
+  const source = readText(join(DIAGRAM_DIRECTORY, `${name}.${locale}.mmd`));
   return source.match(/^%% alt: (.+)$/m)?.[1] ?? name;
 }
 
@@ -180,7 +185,7 @@ const PYTHON_TYPE_TO_JSON_TYPE = { str: 'string', int: 'integer', float: 'number
 function readModelFields() {
   const models = {};
   let current = null;
-  for (const line of readFileSync(PYTHON_MODELS_PATH, 'utf8').split('\n')) {
+  for (const line of readText(PYTHON_MODELS_PATH).split('\n')) {
     const classMatch = line.match(/^class (\w+)/);
     if (classMatch) { current = models[classMatch[1]] = []; continue; }
     const fieldMatch = current && line.match(/^    (\w+): (.+?)(?: = .+)?$/);
@@ -193,12 +198,12 @@ function readModelFields() {
 }
 
 function readErrorCodes() {
-  const enumBlock = readFileSync(PYTHON_ERRORS_PATH, 'utf8').match(/class ErrorCode[\s\S]*?(?=\n\n\n|\n# )/)[0];
+  const enumBlock = readText(PYTHON_ERRORS_PATH).match(/class ErrorCode[\s\S]*?(?=\n\n\n|\n# )/)[0];
   return [...enumBlock.matchAll(/^    (\w+) = "(\w+)"/gm)].map((match) => match[1]);
 }
 
 function readLibraryVersion() {
-  return readFileSync(VERSION_FILE_PATH, 'utf8').match(/^version:\s*"([^"]+)"/m)?.[1] ?? '';
+  return readText(VERSION_FILE_PATH).match(/^version:\s*"([^"]+)"/m)?.[1] ?? '';
 }
 
 function pythonValueText(value) {
@@ -234,7 +239,7 @@ function buildFailure(method, behavior) {
 }
 
 function buildApiJson() {
-  const index = JSON.parse(readFileSync(API_INDEX_PATH, 'utf8'));
+  const index = JSON.parse(readText(API_INDEX_PATH));
   const models = readModelFields();
   const methods = index.methods.map((method) => {
     const behaviorKey = method.group === 'auth' ? 'auth' : 'publicData';
