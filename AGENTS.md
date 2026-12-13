@@ -80,4 +80,5 @@ cd website && npm ci && npm run build && node scripts/check-links.mjs   # docs s
 ## Git
 
 - Branch from `main` (branch name `<date>_#<issue>_<type>_<title>`), PR against `main`. A merge to `main` that touches `website/` deploys the docs.
-- Commit message: `<issue title> : <type> : <summary> <issue URL>` in Korean. Do not add co-author trailers. Commit and push only when asked.
+- Commit message: `<issue title> : <type> : <summary> <issue URL>`, in English. Do not add co-author trailers. Commit and push only when asked.
+- Never write the skip-CI marker (the words `skip ci` in square brackets) anywhere in a commit message, not even to describe it: GitHub then skips every workflow, including the release.
