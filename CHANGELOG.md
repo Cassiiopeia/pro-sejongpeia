@@ -1,7 +1,27 @@
 # Changelog
 
-**현재 버전:** 1.2.79  
-**마지막 업데이트:** 2026-10-30T03:29:39Z  
+**현재 버전:** 1.2.84  
+**마지막 업데이트:** 2026-12-13T15:46:13Z  
+
+---
+
+## [1.2.84] - 2026-12-13
+
+**PR:** #172  
+
+**Documentation**
+- The README is now English by default, with a Korean edition
+- Quick install now covers Java as well as Python and Node
+- The docs landing page has a copy-ready install command per language
+- Broken in-page links are fixed
+
+**Improvements**
+- Release and check messages are now written in English
+- Failing checks explain how to reproduce them locally
+
+**Maintenance**
+- The release pipeline now runs without any stored secret
+- Python 3.9 testing is restored
 
 ---
 

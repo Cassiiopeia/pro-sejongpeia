@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-10-30T03:29:39Z",
-    "currentVersion": "1.2.79",
+    "lastUpdated": "2026-12-13T15:46:13Z",
+    "currentVersion": "1.2.84",
     "projectType": "spring",
-    "totalReleases": 30,
+    "totalReleases": 31,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,44 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.84",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-13",
+      "pr_number": 172,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **Documentation**\n  * The README is now English by default, with a Korean edition\n  * Quick install now covers Java as well as Python and Node\n  * The docs landing page has a copy-ready install command per language\n  * Broken in-page links are fixed\n\n* **Improvements**\n  * Release and check messages are now written in English\n  * Failing checks explain how to reproduce them locally\n\n* **Maintenance**\n  * The release pipeline now runs without any stored secret\n  * Python 3.9 testing is restored",
+      "parsed_changes": {
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "The README is now English by default, with a Korean edition",
+            "Quick install now covers Java as well as Python and Node",
+            "The docs landing page has a copy-ready install command per language",
+            "Broken in-page links are fixed"
+          ]
+        },
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "Release and check messages are now written in English",
+            "Failing checks explain how to reproduce them locally"
+          ]
+        },
+        "maintenance": {
+          "title": "Maintenance",
+          "items": [
+            "The release pipeline now runs without any stored secret",
+            "Python 3.9 testing is restored"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.79",
       "project_type": "spring",
