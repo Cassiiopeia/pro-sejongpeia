@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 문서 점검: 상대 링크 존재, 언어별 문서 쌍의 전환 링크
-규칙: 기본(한국어) `X.md` + 번역 `X.<언어코드>.md` (예: README.en.md, README.ja.md)
+규칙: 기본 `X.md` + 번역 `X.<언어코드>.md` (README 는 영어 기본, 나머지 문서는 한국어 기본)
 """
 import os
 import re

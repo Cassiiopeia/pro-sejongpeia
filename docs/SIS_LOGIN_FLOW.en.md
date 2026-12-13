@@ -469,4 +469,4 @@ if (result.getEmail() != null) {
 ## 🔗 Related Docs
 
 - [DHC Login Flow](DHC_LOGIN_FLOW.en.md) - Daeyang Humanity College authentication details
-- [README](../README.en.md) - Library usage guide
+- [README](../README.md) - Library usage guide

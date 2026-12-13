@@ -2,7 +2,7 @@
 
 <div align="right">
 
-**한국어** · [English](README.en.md)
+**한국어** · [English](README.md)
 
 </div>
 
@@ -31,7 +31,11 @@
 
 ```bash
 pip install pro-sejongpeia      # Python 3.9+
-npm install pro-sejongpeia      # Node 18+ (Java는 아래 바로 해 보기 참고)
+npm install pro-sejongpeia      # Node 18+
+```
+
+```groovy
+implementation "kr.suhsaechan:sejongpeia:<버전>"   // Java 17+, 최신 버전은 아래 Maven Central 배지
 ```
 
 <div align="center">
@@ -236,10 +240,9 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 
 이 라이브러리로 시간을 아꼈다면 GitHub Star 하나가 다른 세종대 개발자들이 찾는 데 도움이 됩니다.
 
-<!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## 최신 버전 : v1.2.79
+## 최신 버전
 
-[전체 변경 이력](CHANGELOG.md)
+[최신 릴리스](https://github.com/Cassiiopeia/pro-sejongpeia/releases/latest) · [전체 변경 이력](CHANGELOG.md)
 
 ## 라이선스
 

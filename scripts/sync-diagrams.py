@@ -11,8 +11,8 @@ import sys
 
 DIAGRAM_DIRECTORY = "docs/assets/diagrams"
 STYLE_FILE_NAME = "_classes.mmd"
-# README 파일 > 언어 (README.md 는 한국어, README.<코드>.md 는 그 언어)
-README_LANGUAGES = {"README.md": "ko", "README.en.md": "en"}
+# README 파일 > 언어 (README.md 는 영어, README.<코드>.md 는 그 언어)
+README_LANGUAGES = {"README.md": "en", "README.ko.md": "ko"}
 MARKER_PATTERN = re.compile(r"(<!-- diagram:(?P<name>[a-z-]+):start -->\n).*?(<!-- diagram:(?P=name):end -->)", re.DOTALL)
 # GitHub 은 mermaid click 을 쓰지 못하고, `%%` 줄(alt 설명, narrow 방향)은 사이트 전용이라 뺀다
 README_EXCLUDED_LINE_PATTERN = re.compile(r"^\s*(click\s|%%)")

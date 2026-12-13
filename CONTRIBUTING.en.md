@@ -69,8 +69,8 @@ Live tests log in to the real Sejong portal, so they only run when you provide a
 
 ## Documentation languages
 
-- The default document is Korean `X.md`; translations are `X.<language code>.md` (for example `README.en.md`). Add a new language the same way.
-- The language line at the top of each document links every language of that document (for example `[한국어](README.md) | English | [日本語](README.ja.md)`).
+- The default document is Korean `X.md`; translations are `X.<language code>.md` (for example `CONTRIBUTING.en.md`). The README is the one exception: `README.md` is English and `README.ko.md` is Korean. Add a new language the same way.
+- The language line at the top of each document links every language of that document (for example `[한국어](CONTRIBUTING.md) | English`).
 - When you change a Korean document, update its translations in the same PR. If you cannot, say so in the PR description.
 - The `## 최신 버전 :` line in `README.md` is updated by the release workflow; do not edit it by hand.
 - Check with `python3 scripts/check-docs.py` (broken relative links, missing language links). `PROJECT-SEJONG-DOCS-CHECK` also runs on pull requests. User-facing docs (README, site) carry no fixed values such as verification dates or project versions; `python3 scripts/check-fixed-values.py` rejects dates and versions outside code blocks.

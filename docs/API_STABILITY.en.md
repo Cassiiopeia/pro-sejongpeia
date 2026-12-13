@@ -24,7 +24,7 @@ An honest description, for developers who depend on this library, of what is pub
 | Node | The functions, classes and types the package entry point (`pro-sejongpeia`) exports. The `exports` field of `package.json` opens only this one entry point | everything the entry point does not export; options starting with an underscore (`_sessionFactory`, `_nowMilliseconds`) |
 | Java | The public methods of `auth.service.SuhSejongAuthEngine`, `auth.model.*`, `common.exception.*`, `publicdata.SejongPublicData` and `publicdata.model.*`, `common.util.SejongTlsSupport`, `common.config.SejongAuthProperties`, the property prefix `sejongpeia.*` | `common.util.CommonUtil`, the caller, fetcher and source (`*Source`) classes in `publicdata` |
 
-Java's `auth.client.*` and `auth.parser.*` are public because using the library without Spring means building and wiring them yourself, as in the [README](../README.en.md) example. Their **constructor shapes can still change** (semi-public). With Spring Boot auto-configuration you are not affected.
+Java's `auth.client.*` and `auth.parser.*` are public because using the library without Spring means building and wiring them yourself, as in the [README](../README.md) example. Their **constructor shapes can still change** (semi-public). With Spring Boot auto-configuration you are not affected.
 
 Even inside the public API, the following is **outside the guarantee**.
 

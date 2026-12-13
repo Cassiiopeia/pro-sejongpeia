@@ -2,7 +2,7 @@
 
 <div align="right">
 
-[한국어](README.md) · **English**
+**English** · [한국어](README.ko.md)
 
 </div>
 
@@ -31,7 +31,11 @@ Sejong University has no official API, so doing it yourself means solving the po
 
 ```bash
 pip install pro-sejongpeia      # Python 3.9+
-npm install pro-sejongpeia      # Node 18+ (Java: see Try it right now below)
+npm install pro-sejongpeia      # Node 18+
+```
+
+```groovy
+implementation "kr.suhsaechan:sejongpeia:<version>"   // Java 17+, latest version: see the Maven Central badge below
 ```
 
 <div align="center">
@@ -235,6 +239,11 @@ Bug reports, portal-change fixes and docs improvements are all welcome. A portal
 Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 If this library saved you time, a GitHub Star helps other Sejong developers find it.
+
+<!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
+## Latest version : v1.2.79
+
+[Changelog](CHANGELOG.md) · [Releases](https://github.com/Cassiiopeia/pro-sejongpeia/releases)
 
 ## License
 

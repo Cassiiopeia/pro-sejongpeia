@@ -466,4 +466,4 @@ if (result.getEmail() != null) {
 ## 🔗 관련 문서
 
 - [DHC 로그인 플로우](DHC_LOGIN_FLOW.md) - 대양휴머니티칼리지 인증 상세
-- [README](../README.md) - 라이브러리 사용 가이드
+- [README](../README.ko.md) - 라이브러리 사용 가이드

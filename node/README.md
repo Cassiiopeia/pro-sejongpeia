@@ -4,7 +4,7 @@
 
 **세종대 개발에 필요한 모든 것을 한 번에.** 학번 인증부터 학과·강의·학사일정·학식까지, Node.js 호출 한 번으로 받습니다. 요청은 아끼고, 비밀번호는 저장하지 않으며, 매일 실제 포털로 점검합니다.
 
-[사이트](https://cassiiopeia.github.io/pro-sejongpeia/) · [브라우저에서 체험](https://cassiiopeia.github.io/pro-sejongpeia/#demo) · [전체 기능표](https://github.com/Cassiiopeia/pro-sejongpeia#기능) · [GitHub](https://github.com/Cassiiopeia/pro-sejongpeia) · 한국어 | [English](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.en.md)
+[사이트](https://cassiiopeia.github.io/pro-sejongpeia/) · [브라우저에서 체험](https://cassiiopeia.github.io/pro-sejongpeia/#demo) · [전체 기능표](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.ko.md#무엇을-해-주나요) · [GitHub](https://github.com/Cassiiopeia/pro-sejongpeia) · 한국어 | [English](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.md)
 
 [![npm](https://raw.githubusercontent.com/Cassiiopeia/pro-sejongpeia/main/docs/assets/badges/npm.svg)](https://www.npmjs.com/package/pro-sejongpeia) [![License: MIT](https://img.shields.io/badge/License-MIT-324D60)](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/LICENSE) [![Live portal check](https://github.com/Cassiiopeia/pro-sejongpeia/actions/workflows/PROJECT-SEJONG-LIVE-CHECK.yml/badge.svg)](https://github.com/Cassiiopeia/pro-sejongpeia/actions/workflows/PROJECT-SEJONG-LIVE-CHECK.yml)
 
@@ -77,7 +77,7 @@ try {
 
 ## 전부 지원합니다
 
-Java·Python·Node가 **같은 기능, 같은 결과**를 줍니다. 로그인 없이 쓰는 학교 공개 데이터까지 모두 이 패키지 하나로 됩니다. 한눈에 보는 [전체 기능표](https://github.com/Cassiiopeia/pro-sejongpeia#기능)는 루트 README에 있습니다.
+Java·Python·Node가 **같은 기능, 같은 결과**를 줍니다. 로그인 없이 쓰는 학교 공개 데이터까지 모두 이 패키지 하나로 됩니다. 한눈에 보는 [전체 기능표](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.ko.md#무엇을-해-주나요)는 루트 README에 있습니다.
 
 | 정보 (로그인 없음) | 메서드 |
 |---|---|
@@ -128,6 +128,6 @@ Java 버전은 Maven Central에서 받습니다 (`kr.suhsaechan:sejongpeia`, 최
 
 ## English
 
-Verify a Sejong University student with a student ID and portal password, and get their major, year, classic-reading certification and contact info. The API above is the same in English; error messages are in English. Full English docs: [README.en.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.en.md).
+Verify a Sejong University student with a student ID and portal password, and get their major, year, classic-reading certification and contact info. The API above is the same in English; error messages are in English. Full English docs: [README.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.md).
 
-Also included: public data (no login): course lists, academic calendar, dormitory and cafeteria menus, campus places and extracurricular events via `SejongPublicData`, with caching and failure isolation. See the Korean section above and [README.en.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.en.md).
+Also included: public data (no login): course lists, academic calendar, dormitory and cafeteria menus, campus places and extracurricular events via `SejongPublicData`, with caching and failure isolation. See the Korean section above and [README.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.md).
