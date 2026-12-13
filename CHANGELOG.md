@@ -1,7 +1,25 @@
 # Changelog
 
-**현재 버전:** 1.2.84  
-**마지막 업데이트:** 2026-12-13T15:46:13Z  
+**현재 버전:** 1.2.89  
+**마지막 업데이트:** 2026-12-13T16:00:17Z  
+
+---
+
+## [1.2.89] - 2026-12-13
+
+**PR:** #186  
+
+**Improvements**
+- Updated HTML parser (jsoup 1.24.1) for the Java library
+
+**Documentation**
+- Contribution, conduct, security and support guides are now English by default, with Korean editions
+- Setup steps for macOS, Linux and Windows
+- New issue forms for bugs, features, questions and data source proposals
+
+**Maintenance**
+- Java checks now fail when the build fails
+- The docs link check no longer reports false errors on Windows paths
 
 ---
 

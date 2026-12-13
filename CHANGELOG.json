@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-13T15:46:13Z",
-    "currentVersion": "1.2.84",
+    "lastUpdated": "2026-12-13T16:00:17Z",
+    "currentVersion": "1.2.89",
     "projectType": "spring",
-    "totalReleases": 31,
+    "totalReleases": 32,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,42 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.89",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-13",
+      "pr_number": 186,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **Improvements**\n  * Updated HTML parser (jsoup 1.24.1) for the Java library\n\n* **Documentation**\n  * Contribution, conduct, security and support guides are now English by default, with Korean editions\n  * Setup steps for macOS, Linux and Windows\n  * New issue forms for bugs, features, questions and data source proposals\n\n* **Maintenance**\n  * Java checks now fail when the build fails\n  * The docs link check no longer reports false errors on Windows paths",
+      "parsed_changes": {
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "Updated HTML parser (jsoup 1.24.1) for the Java library"
+          ]
+        },
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "Contribution, conduct, security and support guides are now English by default, with Korean editions",
+            "Setup steps for macOS, Linux and Windows",
+            "New issue forms for bugs, features, questions and data source proposals"
+          ]
+        },
+        "maintenance": {
+          "title": "Maintenance",
+          "items": [
+            "Java checks now fail when the build fails",
+            "The docs link check no longer reports false errors on Windows paths"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.84",
       "project_type": "spring",
