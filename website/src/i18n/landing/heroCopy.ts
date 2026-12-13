@@ -21,6 +21,7 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
     firstCall: {
       title: '30초면 첫 호출',
       lead: '설치하고 두 줄이면 됩니다. 아래 코드를 그대로 붙여 넣으세요.',
+      installLabel: '설치',
       authLabel: '학번 인증',
       publicLabel: '로그인 없이 학과 코드 받기',
       note: '서버에서만 호출하세요. 학번과 비밀번호를 브라우저나 앱에서 직접 보내면 제3자 코드에 노출됩니다.',
@@ -53,6 +54,7 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
     firstCall: {
       title: 'Your first call in 30 seconds',
       lead: 'Install it and write two lines. Paste the code below as it is.',
+      installLabel: 'Install',
       authLabel: 'Student verification',
       publicLabel: 'Department codes without login',
       note: 'Call it from your server only. Sending a student ID and password straight from a browser or an app exposes them to third-party code.',
