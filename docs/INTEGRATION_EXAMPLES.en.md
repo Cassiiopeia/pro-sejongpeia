@@ -758,4 +758,4 @@ class CampusInfoBot {
 
 ## Changing the code in this document
 
-The three languages are written to behave the same. When a library method changes, update the examples here and run them again (the procedure for adding a source is in [CONTRIBUTING](../CONTRIBUTING.en.md#adding-a-new-information-source)).
+The three languages are written to behave the same. When a library method changes, update the examples here and run them again (the procedure for adding a source is in [CONTRIBUTING](../CONTRIBUTING.md#adding-a-new-information-source)).

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as documented
+title: "[Bug] "
+labels: ["bug", "작업전"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Java / Spring Boot
+        - Python
+        - Node.js
+        - All
+        - Docs site
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Library version
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The method you called, the error code and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Smallest code or steps. Use made-up values.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and runtime version (for example Windows 11, Python 3.12).
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed student IDs, passwords, names, session values and raw school responses
+          required: true

@@ -290,34 +290,34 @@ jobs:
             echo ""
             echo "## Summary by CodeRabbit"
             echo ""
-            echo "## 릴리스 노트"
+            echo "## Release Notes"
             echo ""
             if [ -n "$FEAT_ITEMS" ]; then
-              echo "* **새 기능**"
+              echo "* **New features**"
               printf "%b\n" "$FEAT_ITEMS"
               echo ""
             fi
             if [ -n "$FIX_ITEMS" ]; then
-              echo "* **버그 수정**"
+              echo "* **Bug fixes**"
               printf "%b\n" "$FIX_ITEMS"
               echo ""
             fi
             if [ -n "$REFACTOR_ITEMS" ]; then
-              echo "* **개선**"
+              echo "* **Improvements**"
               printf "%b\n" "$REFACTOR_ITEMS"
               echo ""
             fi
             if [ -n "$DOCS_ITEMS" ]; then
-              echo "* **문서**"
+              echo "* **Documentation**"
               printf "%b\n" "$DOCS_ITEMS"
               echo ""
             fi
             if [ -n "$ETC_ITEMS" ]; then
-              echo "* **기타**"
+              echo "* **Other**"
               printf "%b\n" "$ETC_ITEMS"
               echo ""
             fi
-            echo "> 💡 더 정확한 릴리스 노트를 원한다면 Claude Code에서 \`/github\` 스킬로 PR 릴리스 노트를 업데이트할 수 있습니다."
+            echo "> Generated from commit messages."
             echo ""
             echo "<!-- end of auto-generated comment: release notes by coderabbit.ai -->"
           } > pr_body.md

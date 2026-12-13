@@ -1,19 +1,19 @@
-# 도움 받는 곳
+# Getting help
 
-한국어 | [English](SUPPORT.en.md)
+English | [한국어](SUPPORT.ko.md)
 
-| 하고 싶은 일 | 가는 곳 |
+| I want to | Go to |
 |---|---|
-| 사용법 질문, 제안, 새 학교 정보 출처 아이디어 | [Discussions](https://github.com/Cassiiopeia/pro-sejongpeia/discussions) |
-| 버그 제보 (재현할 수 있는 문제) | [이슈](https://github.com/Cassiiopeia/pro-sejongpeia/issues/new/choose) |
-| 보안 취약점 | 공개 이슈 대신 [SECURITY.md](SECURITY.md)의 비공개 신고 |
-| 직접 고치거나 추가하고 싶음 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Ask how to use it, suggest something, or propose a new school data source | [Discussions](https://github.com/Cassiiopeia/pro-sejongpeia/discussions) |
+| Report a bug (a reproducible problem) | [Issues](https://github.com/Cassiiopeia/pro-sejongpeia/issues/new/choose) |
+| Report a security vulnerability | Private reporting in [SECURITY.md](SECURITY.md), not a public issue |
+| Fix or add something myself | [CONTRIBUTING.en.md](CONTRIBUTING.md) |
 
-## 올리기 전에
+## Before you post
 
-- [README](README.ko.md)의 FAQ와 에러 코드 표를 먼저 확인해 주세요.
-- 학번, 비밀번호, 개인정보는 어디에도 올리지 마세요. 예시값을 쓰세요.
-- 버그는 사용한 언어와 버전, 호출한 메서드, 에러 코드를 함께 적어 주세요.
-- 이 프로젝트는 세종대학교 공식 서비스가 아닌 개인 오픈소스이며, 답변은 자원봉사로 이뤄져 시간이 걸릴 수 있습니다.
+- Check the FAQ and the error code table in the [README](README.md) first.
+- Never post student IDs, passwords or other personal data. Use placeholders.
+- For bugs, include the language and version, the method you called and the error code.
+- This is a personal open source project, not an official Sejong University service. Answers come from volunteers and may take time.
 
-참여자는 [행동 강령](CODE_OF_CONDUCT.md)을 따릅니다.
+Participants follow the [Code of Conduct](CODE_OF_CONDUCT.md).

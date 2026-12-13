@@ -235,8 +235,8 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 
 ## 기여하기
 
-버그 제보, 포털 변경 대응, 문서 개선 모두 환영합니다. 포털이 바뀌면 세 언어를 한 PR에서 같이 고칩니다. [CONTRIBUTING.md](CONTRIBUTING.md)를 보세요. 새 학교 정보 출처는 [새 출처 추가하기](https://cassiiopeia.github.io/pro-sejongpeia/contribute/add-data-source/), 구조는 [레포 구조](https://cassiiopeia.github.io/pro-sejongpeia/contribute/structure/), 이슈·PR은 [이슈와 PR](https://cassiiopeia.github.io/pro-sejongpeia/contribute/issues-and-prs/)를 참고하세요.
-보안 문제는 [SECURITY.md](SECURITY.md)의 비공개 신고를 이용해 주세요.
+버그 제보, 포털 변경 대응, 문서 개선 모두 환영합니다. 포털이 바뀌면 세 언어를 한 PR에서 같이 고칩니다. [CONTRIBUTING.ko.md](CONTRIBUTING.ko.md)를 보세요. 새 학교 정보 출처는 [새 출처 추가하기](https://cassiiopeia.github.io/pro-sejongpeia/contribute/add-data-source/), 구조는 [레포 구조](https://cassiiopeia.github.io/pro-sejongpeia/contribute/structure/), 이슈·PR은 [이슈와 PR](https://cassiiopeia.github.io/pro-sejongpeia/contribute/issues-and-prs/)를 참고하세요.
+보안 문제는 [SECURITY.ko.md](SECURITY.ko.md)의 비공개 신고를 이용해 주세요.
 
 이 라이브러리로 시간을 아꼈다면 GitHub Star 하나가 다른 세종대 개발자들이 찾는 데 도움이 됩니다.
 

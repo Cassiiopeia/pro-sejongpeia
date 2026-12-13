@@ -1,19 +1,23 @@
-## ✨ 변경 사항
---- 
-<!-- 핵심적으로 변경된 사항들을 간략하게 서술해주세요. -> 예시: S3 업로드 기능 추가 -->
+## What changed
 
+<!-- Short summary and the related issue number -->
 
-## ✅ 테스트
----
+## Testing
 
-- [ ] 수동 테스트 완료
-- [ ] 테스트 코드 완료
+<!-- Commands you ran and their result (see CONTRIBUTING.md) -->
 
-## 📣 기능 노출 (새 기능이나 필드를 추가했을 때)
----
+- [ ] Tests for the changed languages pass
+- [ ] Behavior is the same in Java, Python and Node.js (or this is not a behavior change)
+- [ ] No passwords, personal data or real school responses are included
 
-- [ ] README 한국어·영어
+## Exposure (only when you add a feature or a field)
+
+- [ ] `README.md` and `README.ko.md`
 - [ ] `python/README.md`, `node/README.md`
-- [ ] `spec/` 계약 문서, `spec/contract.json`, 합성 fixture
-- [ ] 소개 사이트(`website/`)의 해당 문서 쪽을 같은 PR에서 갱신
-- [ ] 패키지 설명과 키워드, 릴리즈 노트 한 줄
+- [ ] `spec/` contract, `spec/contract.json`, synthetic fixtures
+- [ ] Docs site pages under `website/` (Korean and English)
+- [ ] Package descriptions and keywords, one-line release note
+
+## Coding agent
+
+<!-- If you used one, name it (for example Claude Code or Codex) -->

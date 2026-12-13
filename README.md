@@ -235,7 +235,7 @@ More questions are answered in the [site FAQ](https://cassiiopeia.github.io/pro-
 
 ## Contributing
 
-Bug reports, portal-change fixes and docs improvements are all welcome. A portal change is fixed in all three languages in one PR. See [CONTRIBUTING.en.md](CONTRIBUTING.en.md). To add a new school data source, see [Add a data source](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/add-data-source/), for the layout [Repository structure](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/structure/), and for issues and PRs [Issues and PRs](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/issues-and-prs/).
+Bug reports, portal-change fixes and docs improvements are all welcome. A portal change is fixed in all three languages in one PR. See [CONTRIBUTING.md](CONTRIBUTING.md). To add a new school data source, see [Add a data source](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/add-data-source/), for the layout [Repository structure](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/structure/), and for issues and PRs [Issues and PRs](https://cassiiopeia.github.io/pro-sejongpeia/en/contribute/issues-and-prs/).
 Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 If this library saved you time, a GitHub Star helps other Sejong developers find it.

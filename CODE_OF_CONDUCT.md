@@ -1,33 +1,33 @@
-# 행동 강령
+# Code of Conduct
 
-한국어 | [English](CODE_OF_CONDUCT.en.md)
+English | [한국어](CODE_OF_CONDUCT.ko.md)
 
-이 문서는 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)을 바탕으로 줄여 쓴 초안입니다.
+This is a short draft based on the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-## 약속
+## Our pledge
 
-나이, 장애, 성별, 학적, 국적, 외모, 종교 등과 관계없이 누구나 괴롭힘 없이 참여할 수 있는 열린 커뮤니티를 만들겠습니다.
+We want an open community where everyone can take part free from harassment, regardless of age, disability, gender, student status, nationality, appearance, religion or any similar trait.
 
-## 권장하는 행동
+## Encouraged behavior
 
-- 서로를 존중하고 배려하는 말을 씁니다.
-- 건설적인 피드백을 주고, 받을 때도 열린 마음으로 듣습니다.
-- 실수에 책임지고 사과하며 거기서 배웁니다.
-- 개인이 아니라 코드와 아이디어에 집중합니다.
+- Be respectful and considerate.
+- Give constructive feedback and receive it with an open mind.
+- Take responsibility for mistakes, apologize and learn from them.
+- Focus on the code and ideas, not on people.
 
-## 받아들이지 않는 행동
+## Unacceptable behavior
 
-- 모욕, 비하, 차별, 괴롭힘, 위협
-- 성적인 말이나 이미지, 원치 않는 접근
-- 다른 사람의 개인정보(학번, 비밀번호 포함)를 동의 없이 공개하는 일
-- 그 밖에 공개 커뮤니티에서 부적절하다고 볼 수 있는 행동
+- Insults, put-downs, discrimination, harassment or threats
+- Sexual language or imagery and unwelcome advances
+- Publishing someone else's personal information (including student IDs and passwords) without consent
+- Anything else that is inappropriate in a public community
 
-## 적용 범위
+## Scope
 
-이슈, PR, 댓글, Discussions 등 이 프로젝트의 모든 공간에 적용됩니다.
+This applies to every space of this project: issues, pull requests, comments and Discussions.
 
-## 신고와 조치
+## Reporting and enforcement
 
-부적절한 행동은 저장소 소유자에게 알려 주세요. 공개 이슈 대신 [비공개 신고](https://github.com/Cassiiopeia/pro-sejongpeia/security/advisories/new)(Security 탭 > Report a vulnerability)로 제목 앞에 `[행동 강령]`을 붙여 보내 주세요. 저장소 소유자만 볼 수 있습니다.
+Please report unacceptable behavior to the repository owner. Instead of a public issue, send a [private report](https://github.com/Cassiiopeia/pro-sejongpeia/security/advisories/new) (Security tab > Report a vulnerability) with `[Code of Conduct]` at the start of the title. Only the repository owner can see it.
 
-관리자는 이 강령에 어긋나는 댓글, 이슈, 기여를 수정하거나 삭제하고, 반복되면 참여를 제한할 수 있습니다. 신고자의 정보는 비공개로 다룹니다.
+Maintainers may edit or remove comments, issues and contributions that go against this code, and may limit participation after repeated problems. Reporters' details are kept private.
