@@ -82,6 +82,21 @@ for (const [sourceName, call] of Object.entries(callBySource)) {
   });
 }
 
+test('required query objects report missing input before any request', () => {
+  const { publicData, requests } = createPublicData();
+  const methods = ['departments', 'lectures', 'curriculumCourses', 'calendar', 'graduateCalendar', 'extracurricularEvents'];
+  for (const method of methods) {
+    const expectedError = {
+      name: 'SejongAuthError',
+      code: ErrorCode.INVALID_INPUT,
+      message: `INVALID_INPUT: ${method}() requires a query object.`,
+    };
+    assert.throws(() => publicData[method](), expectedError);
+    assert.throws(() => publicData[method](null), expectedError);
+  }
+  assert.deepEqual(requests, []);
+});
+
 test('extra never contains deny list fields', async () => {
   const { publicData } = createPublicData();
   const deniedKeys = ['CD_ALIAS1', 'CD_ALIAS2', 'CD_ALIAS3', 'CD_ALIAS1_ENG', 'regname', 'regid', 'STACK_TRACE'];
