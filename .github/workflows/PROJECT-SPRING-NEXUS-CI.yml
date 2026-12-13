@@ -88,32 +88,32 @@ jobs:
       if: always()
       run: |
         # 빌드 상태 확인 (exit code 기반)
-        COMPILE_STATUS="✅ 성공"
-        TEST_STATUS="✅ 성공"
-        BUILD_STATUS="✅ 성공"
+        COMPILE_STATUS="✅ Passed"
+        TEST_STATUS="✅ Passed"
+        BUILD_STATUS="✅ Passed"
         
         # 컴파일 상태 확인
         COMPILE_EXIT_CODE="${{ steps.compile.outputs.compile_exit_code }}"
         if [ "$COMPILE_EXIT_CODE" != "0" ] && [ "$COMPILE_EXIT_CODE" != "" ]; then
-          COMPILE_STATUS="❌ 실패"
+          COMPILE_STATUS="❌ Failed"
         fi
         
         # 테스트 상태 확인  
         TEST_EXIT_CODE="${{ steps.test.outputs.test_exit_code }}"
         if [ "$TEST_EXIT_CODE" != "0" ] && [ "$TEST_EXIT_CODE" != "" ]; then
-          TEST_STATUS="❌ 실패"
+          TEST_STATUS="❌ Failed"
         fi
         
         # 빌드 상태 확인
         BUILD_EXIT_CODE="${{ steps.build.outputs.build_exit_code }}"
         if [ "$BUILD_EXIT_CODE" != "0" ] && [ "$BUILD_EXIT_CODE" != "" ]; then
-          BUILD_STATUS="❌ 실패"
+          BUILD_STATUS="❌ Failed"
         fi
         
         # 전체 빌드 상태
-        OVERALL_STATUS="✅ 성공"
+        OVERALL_STATUS="✅ Passed"
         if [ "$COMPILE_EXIT_CODE" != "0" ] || [ "$TEST_EXIT_CODE" != "0" ] || [ "$BUILD_EXIT_CODE" != "0" ]; then
-          OVERALL_STATUS="❌ 실패"
+          OVERALL_STATUS="❌ Failed"
         fi
         
         echo "compile_status=$COMPILE_STATUS" >> $GITHUB_OUTPUT
@@ -128,10 +128,10 @@ jobs:
         # 컴파일 에러 추출
         if [ -f compile_output.txt ] && [ "${{ steps.compile.outputs.compile_exit_code }}" != "0" ]; then
           echo "compile_errors<<EOF" >> $GITHUB_OUTPUT
-          echo "## 🚨 컴파일 에러" >> $GITHUB_OUTPUT
+          echo "## 🚨 Compile errors" >> $GITHUB_OUTPUT
           echo "" >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
-          grep -A 15 -B 15 "error\|Error\|ERROR\|FAILED\|Failed\|failed" compile_output.txt | head -60 >> $GITHUB_OUTPUT || echo "에러 로그를 찾을 수 없습니다." >> $GITHUB_OUTPUT
+          grep -A 15 -B 15 "error\|Error\|ERROR\|FAILED\|Failed\|failed" compile_output.txt | head -60 >> $GITHUB_OUTPUT || echo "No matching error lines." >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
         fi
@@ -139,10 +139,10 @@ jobs:
         # 테스트 에러 추출
         if [ -f test_output.txt ] && [ "${{ steps.test.outputs.test_exit_code }}" != "0" ]; then
           echo "test_errors<<EOF" >> $GITHUB_OUTPUT
-          echo "## 🧪 테스트 실패" >> $GITHUB_OUTPUT
+          echo "## 🧪 Test failures" >> $GITHUB_OUTPUT
           echo "" >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
-          grep -A 15 -B 15 "FAILED\|Failed\|failed\|error\|Error\|ERROR" test_output.txt | head -60 >> $GITHUB_OUTPUT || echo "테스트 에러 로그를 찾을 수 없습니다." >> $GITHUB_OUTPUT
+          grep -A 15 -B 15 "FAILED\|Failed\|failed\|error\|Error\|ERROR" test_output.txt | head -60 >> $GITHUB_OUTPUT || echo "No matching test error lines." >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
         fi
@@ -150,16 +150,16 @@ jobs:
         # 빌드 에러 추출
         if [ -f build_output.txt ] && [ "${{ steps.build.outputs.build_exit_code }}" != "0" ]; then
           echo "build_errors<<EOF" >> $GITHUB_OUTPUT
-          echo "## 📦 빌드 에러" >> $GITHUB_OUTPUT
+          echo "## 📦 Build errors" >> $GITHUB_OUTPUT
           echo "" >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
-          grep -A 15 -B 15 "FAILED\|Failed\|failed\|error\|Error\|ERROR" build_output.txt | head -60 >> $GITHUB_OUTPUT || echo "빌드 에러 로그를 찾을 수 없습니다." >> $GITHUB_OUTPUT
+          grep -A 15 -B 15 "FAILED\|Failed\|failed\|error\|Error\|ERROR" build_output.txt | head -60 >> $GITHUB_OUTPUT || echo "No matching build error lines." >> $GITHUB_OUTPUT
           echo '```' >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
         fi
 
     - name: Comment on PR (Success)
-      if: github.event_name == 'pull_request' && steps.report.outputs.overall_status == '✅ 성공'
+      if: github.event_name == 'pull_request' && steps.report.outputs.overall_status == '✅ Passed'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -176,20 +176,20 @@ jobs:
             comment.body.includes('🔧 CI Build Check')
           );
           
-          const successMessage = `## 🔧 CI Build Check 결과
+          const successMessage = `## 🔧 CI Build Check
           
-          ### ✅ 빌드 성공!
+          ### ✅ Build passed
           
-          | 단계 | 상태 |
+          | Step | Status |
           |------|------|
-          | 컴파일 | ${{ steps.report.outputs.compile_status }} |
-          | 테스트 | ${{ steps.report.outputs.test_status }} |
-          | 빌드 | ${{ steps.report.outputs.build_status }} |
+          | Compile | ${{ steps.report.outputs.compile_status }} |
+          | Test | ${{ steps.report.outputs.test_status }} |
+          | Build | ${{ steps.report.outputs.build_status }} |
           
-          **전체 상태**: ${{ steps.report.outputs.overall_status }}
+          **Overall**: ${{ steps.report.outputs.overall_status }}
           
           ---
-          *🤖 GitHub Actions에 의해 자동 생성됨 - ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}*`;
+          *🤖 Generated by GitHub Actions - ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' })}*`;
           
           if (botComment) {
             await github.rest.issues.updateComment({
@@ -208,7 +208,7 @@ jobs:
           }
 
     - name: Comment on PR (Failure)
-      if: github.event_name == 'pull_request' && steps.report.outputs.overall_status == '❌ 실패'
+      if: github.event_name == 'pull_request' && steps.report.outputs.overall_status == '❌ Failed'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -242,29 +242,29 @@ jobs:
             errorDetails += '${{ steps.errors.outputs.build_errors }}\n\n';
           }
           
-          const failureMessage = `## 🔧 CI Build Check 결과
+          const failureMessage = `## 🔧 CI Build Check
           
-          ### ❌ 빌드 실패!
+          ### ❌ Build failed
           
-          | 단계 | 상태 |
+          | Step | Status |
           |------|------|
-          | 컴파일 | ${{ steps.report.outputs.compile_status }} |
-          | 테스트 | ${{ steps.report.outputs.test_status }} |
-          | 빌드 | ${{ steps.report.outputs.build_status }} |
+          | Compile | ${{ steps.report.outputs.compile_status }} |
+          | Test | ${{ steps.report.outputs.test_status }} |
+          | Build | ${{ steps.report.outputs.build_status }} |
           
-          **전체 상태**: ${{ steps.report.outputs.overall_status }}
+          **Overall**: ${{ steps.report.outputs.overall_status }}
           
-          ### 📋 에러 상세 정보
+          ### 📋 Error details
           
           ${errorDetails}
           
-          ### 🔧 해결 방법
-          - 로컬에서 \`./gradlew clean build\` 명령어로 빌드를 확인해보세요
-          - 에러 메시지를 참고하여 코드를 수정해주세요
-          - 테스트가 실패한 경우 \`./gradlew test\` 명령어로 테스트를 실행해보세요
+          ### 🔧 How to fix
+          - Reproduce locally with \`./gradlew :sejongpeia:test :sejongpeia:javadoc\` (JDK 17+)
+          - Fix the first error shown above and push again; this comment updates itself
+          - The HTML test report is in \`java/build/reports/tests/test/index.html\`
           
           ---
-          *🤖 GitHub Actions에 의해 자동 생성됨 - ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}*`;
+          *🤖 Generated by GitHub Actions - ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' })}*`;
           
           if (botComment) {
             await github.rest.issues.updateComment({
@@ -288,8 +288,8 @@ jobs:
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         script: |
-          const conclusion = '${{ steps.report.outputs.overall_status }}' === '✅ 성공' ? 'success' : 'failure';
-          const summary = `빌드 검증이 ${conclusion === 'success' ? '성공' : '실패'}했습니다.`;
+          const conclusion = '${{ steps.report.outputs.overall_status }}' === '✅ Passed' ? 'success' : 'failure';
+          const summary = `Build verification ${conclusion === 'success' ? 'passed' : 'failed'}.`;
           
           await github.rest.checks.create({
             owner: context.repo.owner,
@@ -302,15 +302,15 @@ jobs:
               title: '🔧 CI Build Check',
               summary: summary,
               text: `
-              컴파일: ${{ steps.report.outputs.compile_status }}
-              테스트: ${{ steps.report.outputs.test_status }}  
-              빌드: ${{ steps.report.outputs.build_status }}
+              Compile: ${{ steps.report.outputs.compile_status }}
+              Test: ${{ steps.report.outputs.test_status }}  
+              Build: ${{ steps.report.outputs.build_status }}
               `
             }
           });
 
     - name: Fail Job on Build Failure
-      if: steps.report.outputs.overall_status == '❌ 실패'
+      if: steps.report.outputs.overall_status == '❌ Failed'
       run: |
-        echo "❌ 빌드가 실패했습니다. 위의 에러 메시지를 확인해주세요."
+        echo "::error::Build failed. Reproduce with: ./gradlew :sejongpeia:test :sejongpeia:javadoc (JDK 17+). See CONTRIBUTING.md."
         exit 1

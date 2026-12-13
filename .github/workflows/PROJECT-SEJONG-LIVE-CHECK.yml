@@ -20,9 +20,12 @@ concurrency:
 
 env:
   # 점검 실패 이슈 제목 (열린 이슈 찾기에도 사용)
-  LIVE_CHECK_ISSUE_TITLE: "❗[버그][포털] 실제 포털 정기 점검 실패 (자동 생성)"
+  LIVE_CHECK_ISSUE_TITLE: "[Bug][Portal] Daily live portal check failed (automated)"
+  # 영어 전환 전에 열린 이슈도 같은 것으로 인식 (로그인 건너뛰기 유지)
+  LEGACY_LIVE_CHECK_ISSUE_TITLE: "❗[버그][포털] 실제 포털 정기 점검 실패 (자동 생성)"
   # 참조 데이터 형태 점검 실패 이슈 제목 (열린 이슈 찾기에도 사용)
-  REFERENCE_CHECK_ISSUE_TITLE: "❗[버그][학교 데이터] 참조 데이터 형태 점검 실패 (자동 생성)"
+  REFERENCE_CHECK_ISSUE_TITLE: "[Bug][School data] Reference data shape check failed (automated)"
+  LEGACY_REFERENCE_CHECK_ISSUE_TITLE: "❗[버그][학교 데이터] 참조 데이터 형태 점검 실패 (자동 생성)"
 
 jobs:
   live-check:
@@ -43,7 +46,7 @@ jobs:
               return;
             }
             const openIssues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', per_page: 100 });
-            const openFailureIssue = openIssues.find((issue) => !issue.pull_request && issue.title === process.env.LIVE_CHECK_ISSUE_TITLE);
+            const openFailureIssue = openIssues.find((issue) => !issue.pull_request && [process.env.LIVE_CHECK_ISSUE_TITLE, process.env.LEGACY_LIVE_CHECK_ISSUE_TITLE].includes(issue.title));
             const isScheduled = context.eventName === 'schedule';
             if (openFailureIssue && isScheduled) {
               core.notice(`live check failure issue #${openFailureIssue.number} is open: scheduled login skipped`);
@@ -88,12 +91,11 @@ jobs:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              '📝 현재 문제점',
-              '---',
+              '## Problem',
               '',
-              `- 실제 포털 정기 점검(scripts/live-check.sh)이 실패했습니다: ${runUrl}`,
-              '- 포털 변경(로그인 폼·SSO·TLS)이거나 테스트 계정 비밀번호 변경일 수 있습니다',
-              '- 이 이슈가 열려 있는 동안 정기 실행은 로그인하지 않습니다 (계정 잠금 방지). 원인을 고친 뒤 수동 실행으로 확인하고 닫아 주세요',
+              `- The daily live portal check (scripts/live-check.sh) failed: ${runUrl}`,
+              '- Likely causes: the portal changed (login form, SSO, TLS) or the test account password changed',
+              '- While this issue is open, scheduled runs skip the login to avoid locking the account. After fixing the cause, verify with a manual run and close this issue',
             ].join('\n');
             await github.rest.issues.create({ ...context.repo, title: process.env.LIVE_CHECK_ISSUE_TITLE, body, labels: ['작업전'] });
 
@@ -124,17 +126,16 @@ jobs:
         with:
           script: |
             const openIssues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', per_page: 100 });
-            if (openIssues.some((issue) => !issue.pull_request && issue.title === process.env.REFERENCE_CHECK_ISSUE_TITLE)) {
+            if (openIssues.some((issue) => !issue.pull_request && [process.env.REFERENCE_CHECK_ISSUE_TITLE, process.env.LEGACY_REFERENCE_CHECK_ISSUE_TITLE].includes(issue.title))) {
               core.notice('reference data check issue is already open: no new issue');
               return;
             }
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              '📝 현재 문제점',
-              '---',
+              '## Problem',
               '',
-              `- 학교 참조 데이터 형태 점검(scripts/probe-reference-data.py, scripts/probe-public-data.py)이 실패했습니다: ${runUrl}`,
-              '- 학교가 코드표나 응답 형태를 바꿨거나 서버가 일시적으로 응답하지 않았을 수 있습니다. 로그에서 `[probe] DRIFT` 줄을 확인하세요',
-              '- 형태가 바뀌었다면 spec/REFERENCE_DATA.md와 세 언어 구현을 같은 PR에서 고칩니다',
+              `- The school data shape check (scripts/probe-reference-data.py, scripts/probe-public-data.py) failed: ${runUrl}`,
+              '- The school changed a code table or response shape, or its server did not answer. Look for the `[probe] DRIFT` lines in the log',
+              '- If the shape changed, fix spec/ and all three implementations in the same PR',
             ].join('\n');
             await github.rest.issues.create({ ...context.repo, title: process.env.REFERENCE_CHECK_ISSUE_TITLE, body, labels: ['작업전'] });

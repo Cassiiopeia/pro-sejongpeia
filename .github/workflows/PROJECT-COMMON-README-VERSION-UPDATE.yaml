@@ -257,7 +257,7 @@ jobs:
             REPO_NAME=$(basename "${{ github.repository }}")
             VERSION="${{ steps.version_info.outputs.latest_version }}"
 
-            git commit -m "$REPO_NAME 버전 관리 : docs : v$VERSION README 버전 정보 업데이트 [skip ci]"
+            git commit -m "docs: update the README version to v$VERSION"
 
             # Race Condition 방지: pull-rebase 후 push (최대 3회 재시도)
             MAX_RETRIES=3
