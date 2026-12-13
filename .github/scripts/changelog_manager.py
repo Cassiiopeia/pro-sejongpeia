@@ -344,8 +344,8 @@ def cmd_generate_md() -> int:
             current_version = metadata.get('currentVersion', 'Unknown')
             last_updated = metadata.get('lastUpdated', 'Unknown')
 
-            f.write(f"**현재 버전:** {current_version}  \n")
-            f.write(f"**마지막 업데이트:** {last_updated}  \n\n")
+            f.write(f"**Current version:** {current_version}  \n")
+            f.write(f"**Last updated:** {last_updated}  \n\n")
             f.write("---\n\n")
 
             for release in data.get('releases', []):

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """릴리스 워크플로우 점검: 배포 실행 옵션과 PR 트리거 워크플로우의 시크릿 차단 (네트워크 없음)"""
 
+import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -110,6 +112,30 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertEqual(set(re.findall(r"secrets\.([A-Za-z_][A-Za-z0-9_]*)", text)), {"GITHUB_TOKEN"})
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", text)
         self.assertIn("github.event.pull_request.head.ref == github.event.repository.default_branch", text)
+
+
+class ChangelogTest(unittest.TestCase):
+    def test_generate_md_writes_metadata_in_english(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "CHANGELOG.json").write_text(
+                json.dumps({
+                    "metadata": {"currentVersion": "1.2.3", "lastUpdated": "2026-01-02"},
+                    "releases": [{"version": "1.2.3", "date": "2026-01-02", "raw_summary": "기존 릴리스 노트"}],
+                }),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [sys.executable, str(ROOT / ".github/scripts/changelog_manager.py"), "generate-md"],
+                cwd=path,
+                capture_output=True,
+                check=True,
+            )
+            lines = (path / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(lines[:4], [
+                "# Changelog", "", "**Current version:** 1.2.3  ", "**Last updated:** 2026-01-02  ",
+            ])
+            self.assertIn("기존 릴리스 노트", lines)
 
 
 if __name__ == "__main__":
