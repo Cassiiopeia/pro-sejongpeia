@@ -14,6 +14,7 @@ on:
     branches: ["deploy"]
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
 
 # 기본 권한 최소화: Nexus 인증은 GRADLE_PROPERTIES 시크릿 사용, 토큰은 체크아웃 읽기만
 permissions:
