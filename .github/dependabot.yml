@@ -8,6 +8,10 @@ updates:
     groups:
       gradle:
         patterns: ["*"]
+    # Spring Boot 4.2 이상은 Boot 3.x 사용자를 깨뜨림 (#177)
+    ignore:
+      - dependency-name: "org.springframework.boot*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: pip
     directory: "/python"
     schedule:
