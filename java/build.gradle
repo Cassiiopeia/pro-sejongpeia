@@ -1,6 +1,7 @@
 plugins {
 	id 'java-library'
-	id 'org.springframework.boot' version '4.2.0'
+	// 4.2 는 boot.env.EnvironmentPostProcessor 제거 > Boot 3.x 지원 때문에 4.1 유지 (#177)
+	id 'org.springframework.boot' version '4.1.2'
 	// Maven Central 배포 (0.36+ 는 Gradle 9 필요 > wrapper 8.14 에 맞춰 0.35.0)
 	id 'com.vanniktech.maven.publish' version '0.37.0'
 }

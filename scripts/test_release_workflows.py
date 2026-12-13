@@ -79,6 +79,12 @@ class WorkflowContractTest(unittest.TestCase):
         for path in WORKFLOWS.glob("*.y*ml"):
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)^\s+pull_request_target:", path.name)
 
+    def test_piped_gradle_exit_code_is_read(self):
+        # `gradlew | tee` 뒤의 $? 는 tee 의 종료 코드라 CI 가 항상 통과
+        text = (WORKFLOWS / "PROJECT-SPRING-NEXUS-CI.yml").read_text(encoding="utf-8")
+        self.assertEqual(text.count("_exit_code=${PIPESTATUS[0]}"), 3)
+        self.assertNotIn("_exit_code=$?", text)
+
     def test_workflow_commits_do_not_skip_ci(self):
         # [skip ci] 가 HEAD 면 pull_request 워크플로우(릴리스)가 실행되지 않음
         for path in WORKFLOWS.glob("*.y*ml"):

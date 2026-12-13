@@ -61,7 +61,7 @@ jobs:
       run: |
         set +e
         ./gradlew compileJava compileTestJava 2>&1 | tee compile_output.txt
-        echo "compile_exit_code=$?" >> $GITHUB_OUTPUT
+        echo "compile_exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
         set -e
       continue-on-error: true
 
@@ -70,7 +70,7 @@ jobs:
       run: |
         set +e
         ./gradlew test 2>&1 | tee test_output.txt
-        echo "test_exit_code=$?" >> $GITHUB_OUTPUT
+        echo "test_exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
         set -e
       continue-on-error: true
 
@@ -79,7 +79,7 @@ jobs:
       run: |
         set +e
         ./gradlew build javadoc -x test 2>&1 | tee build_output.txt
-        echo "build_exit_code=$?" >> $GITHUB_OUTPUT
+        echo "build_exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
         set -e
       continue-on-error: true
 
