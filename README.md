@@ -35,7 +35,7 @@ npm install pro-sejongpeia      # Node 18+
 ```
 
 ```groovy
-implementation "kr.suhsaechan:sejongpeia:<version>"   // Java 17+, latest version: see the Maven Central badge below
+implementation "kr.suhsaechan:sejongpeia:<version>"   // Java 17+, version: see the badge below
 ```
 
 <div align="center">

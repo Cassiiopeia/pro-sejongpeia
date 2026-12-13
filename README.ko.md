@@ -35,7 +35,7 @@ npm install pro-sejongpeia      # Node 18+
 ```
 
 ```groovy
-implementation "kr.suhsaechan:sejongpeia:<버전>"   // Java 17+, 최신 버전은 아래 Maven Central 배지
+implementation "kr.suhsaechan:sejongpeia:<버전>"   // Java 17+, 버전은 아래 배지
 ```
 
 <div align="center">
