@@ -28,3 +28,7 @@ jobs:
         run: |
           npm ci
           npm test
+      - name: How to fix a failure
+        if: failure()
+        run: |
+          echo "::error::Tests failed. Reproduce with: cd node && npm ci && npm test (see CONTRIBUTING.md)"

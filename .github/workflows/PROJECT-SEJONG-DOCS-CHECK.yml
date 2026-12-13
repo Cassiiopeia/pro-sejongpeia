@@ -61,3 +61,7 @@ jobs:
         run: python scripts/check-fixed-values.py
       - name: Test release workflows
         run: python scripts/test_release_workflows.py
+      - name: How to fix a failure
+        if: failure()
+        run: |
+          echo "::error::A docs or contract check failed. The failed step prints each problem; re-run that script locally (see CONTRIBUTING.md, section Tests and checks)."

@@ -55,7 +55,7 @@ jobs:
 
           # 커밋 메시지 템플릿
           # 사용 가능한 변수: ${issueTitle}, ${issueUrl}, ${issueNumber}, ${branchName}, ${date}
-          commit_template: "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"
+          commit_template: "${issueTitle} : feat : {describe the change} ${issueUrl}"
 
           # 댓글 마커 (댓글 업데이트 시 기존 댓글을 찾는데 사용)
           comment_marker: "<!-- 이 댓글은 SUH-ISSUE-HELPER 에 의해 자동으로 생성되었습니다. - https://github.com/Cassiiopeia/github-issue-helper -->"

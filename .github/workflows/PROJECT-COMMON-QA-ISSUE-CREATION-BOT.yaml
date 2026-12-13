@@ -155,47 +155,41 @@ jobs:
             console.log('✨ 정제된 제목:', title);
             
             // 4. QA 이슈 제목 생성
-            const qaTitle = `🔍 [시험요청]${title}`;
+            const qaTitle = `🔍 [QA] ${title}`;
             console.log('🎯 QA 이슈 제목:', qaTitle);
             
             // QA 이슈 본문 생성
-            const qaBody = `🔗 ISSUE 정보
-            ---
+            const qaBody = `## Source issue
             - #${originalIssueNumber}
             ${isPullRequest ? `- PR: #${issueOrPrNumber}` : ''}
 
-            🔗 PR 정보
-            ---
-            ${isPullRequest ? `- #${issueOrPrNumber}` : '<!-- PR 번호나 URL을 작성해주세요 -->'}
+            ## Pull request
+            ${isPullRequest ? `- #${issueOrPrNumber}` : '<!-- PR number or URL -->'}
 
-            🧩 시험 대상
-            ---
+            ## What to test
 
-            ${title.replace(/^\[.*?\]\s*/, '')}에 대한 기능 시험
+            Functional test of: ${title.replace(/^\[.*?\]\s*/, '')}
 
-            📋 테스트 시나리오
-            ---
+            ## Scenarios
 
-            1. 기본 기능 동작 확인
-            2. 엣지 케이스 테스트
-            3. UI/UX 확인
-            4. 에러 처리 확인
+            1. Basic behavior
+            2. Edge cases
+            3. UI/UX
+            4. Error handling
 
-            ⚙️ 테스트 환경
-            ---
-            - **프로젝트 Version**: 
-            - **OS**: 
-            - **브라우저**: 
-            - **기기**: 
+            ## Environment
+            - **Project version**:
+            - **OS**:
+            - **Browser**:
+            - **Device**:
 
-            🙋‍♂️ 담당자
-            ---
+            ## People
 
-            - **시험담당**: 이름
-            - **요청자**: @${issue.user.login}
+            - **Tester**:
+            - **Requester**: @${issue.user.login}
 
             ---
-            *🤖 이 이슈는 @suh-lab 봇에 의해 자동 생성되었습니다.*`;
+            *🤖 Created automatically by the QA bot.*`;
 
             try {
               // QA 이슈 생성
@@ -213,23 +207,23 @@ jobs:
               // 원본 이슈/PR에 댓글
               const commentBody = isPullRequest
                 ? [
-                    '✅ **시험(QA) 요청 이슈가 생성되었습니다!**',
+                    '✅ **A QA request issue was created.**',
                     '',
-                    '📋 **시험(QA) 요청**',
+                    '📋 **QA request**',
                     `- #${qaIssue.number}`,
                     '',
-                    '🔗 **이슈정보**',
+                    '🔗 **Source issue**',
                     `- #${originalIssueNumber}`,
                     '',
-                    '시험 완료 후 결과를 QA 이슈에 기록해주세요.'
+                    'Record the test results on the QA issue.'
                   ].join('\n')
                 : [
-                    '✅ **시험(QA) 요청 이슈가 생성되었습니다!**',
+                    '✅ **A QA request issue was created.**',
                     '',
-                    '📋 **시험(QA) 요청**',
+                    '📋 **QA request**',
                     `- #${qaIssue.number}`,
                     '',
-                    '시험 완료 후 결과를 QA 이슈에 기록해주세요.'
+                    'Record the test results on the QA issue.'
                   ].join('\n');
             
               await github.rest.issues.createComment({
@@ -256,6 +250,6 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issueOrPrNumber,
-                body: `❌ QA 이슈 생성 중 오류가 발생했습니다.\n\n\`\`\`\n${error.message}\n\`\`\``
+                body: `❌ Creating the QA issue failed.\n\n\`\`\`\n${error.message}\n\`\`\``
               });
             }

@@ -79,6 +79,13 @@ class WorkflowContractTest(unittest.TestCase):
         for path in WORKFLOWS.glob("*.y*ml"):
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?m)^\s+pull_request_target:", path.name)
 
+    def test_workflow_commits_do_not_skip_ci(self):
+        # [skip ci] 가 HEAD 면 pull_request 워크플로우(릴리스)가 실행되지 않음
+        for path in WORKFLOWS.glob("*.y*ml"):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if re.search(r"git commit -m|COMMIT_MSG=", line):
+                    self.assertNotIn("[skip ci]", line, path.name)
+
     def test_release_pr_workflow_uses_only_the_job_token(self):
         text = CHANGELOG.read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"secrets\.([A-Za-z_][A-Za-z0-9_]*)", text)), {"GITHUB_TOKEN"})

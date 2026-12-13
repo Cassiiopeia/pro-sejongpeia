@@ -251,10 +251,10 @@ jobs:
 
           # deploy 브랜치 대비 커밋 목록 수집 ([skip ci] 제외)
           git fetch origin deploy 2>/dev/null || true
-          COMMITS=$(git log origin/deploy..HEAD --pretty=format:"%s" 2>/dev/null | grep -v "\[skip ci\]" | head -60)
+          COMMITS=$(git log origin/deploy..HEAD --pretty=format:"%s" 2>/dev/null | grep -vE "\[skip ci\]|^chore: bump version|^docs: update (release notes|the README version)" | head -60)
 
           if [ -z "$COMMITS" ]; then
-            COMMITS=$(git log --pretty=format:"%s" -30 | grep -v "\[skip ci\]")
+            COMMITS=$(git log --pretty=format:"%s" -30 | grep -vE "\[skip ci\]|^chore: bump version|^docs: update (release notes|the README version)")
           fi
 
           COMMIT_COUNT=$(echo "$COMMITS" | wc -l | tr -d ' ')
@@ -416,7 +416,7 @@ jobs:
             REPO_NAME=$(basename "${{ github.repository }}")
             VERSION="${{ needs.detect-and-parse.outputs.version }}"
 
-            git commit -m "$REPO_NAME 버전 관리 : docs : v$VERSION 릴리즈 문서 업데이트 (PR #${{ github.event.pull_request.number }})"
+            git commit -m "docs: update release notes for v$VERSION (PR #${{ github.event.pull_request.number }})"
 
             # Race Condition 방지: pull-rebase 후 push (최대 3회 재시도)
             MAX_RETRIES=3
@@ -568,7 +568,7 @@ jobs:
           if gh pr merge "$PR_NUMBER" --merge --delete-branch=false; then exit 0; fi
           sleep 10
           if [ "$(gh pr view "$PR_NUMBER" --json state -q .state)" = "MERGED" ]; then exit 0; fi
-          gh pr comment "$PR_NUMBER" --body "❌ 자동 병합 실패. 수동으로 병합해주세요."
+          gh pr comment "$PR_NUMBER" --body "❌ Automatic merge failed. Open the workflow run for the reason, then merge this PR by hand."
           exit 1
 
       - name: 배포 완료 알림
