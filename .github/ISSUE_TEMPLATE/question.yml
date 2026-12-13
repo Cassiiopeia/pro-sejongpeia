@@ -1,0 +1,32 @@
+name: Question
+description: Ask how to use the library
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and what have you tried?
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Java / Spring Boot
+        - Python
+        - Node.js
+        - All
+        - Docs site
+        - Other
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed student IDs, passwords, names, session values and raw school responses
+          required: true

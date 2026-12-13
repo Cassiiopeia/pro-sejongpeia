@@ -6,6 +6,8 @@ on:
     branches: ["main", "deploy"]
     paths: ["python/**", "spec/**", ".github/workflows/PROJECT-SEJONG-PYTHON-CI.yml"]
   pull_request:
+    # 릴리스 PR(main > deploy)은 main push 에서 이미 점검
+    branches-ignore: ["deploy"]
     paths: ["python/**", "spec/**", ".github/workflows/PROJECT-SEJONG-PYTHON-CI.yml"]
 
 permissions:

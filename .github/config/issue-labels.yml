@@ -1,71 +1,79 @@
 - name: 긴급
   color: d73a4a
-  description: 긴급한 작업
+  description: "Urgent"
 
 - name: 문서
   color: "000000"
-  description: 문서 작업 관련
+  description: "Documentation"
 
 - name: 작업전
   color: E3F2FD
-  description: 작업 시작 전 준비 상태
+  description: "Status: to do"
 
 - name: 작업중
   color: 74D7CB
-  description: 작업이 진행 중인 상태
+  description: "Status: in progress"
 
 - name: 담당자확인
   color: FBC61E
-  description: 담당자 확인 필요, 대기중 상태 (확인 후 '작업완료' or '피드백')
+  description: "Status: waiting for maintainer review"
 
 - name: 피드백
   color: A439D6
-  description: 담당자 확인 후 수정 필요
+  description: "Status: changes requested after review"
 
 - name: 작업완료
   color: 0A4ABB
-  description: 작업 완료 상태인 경우 (이슈 폐쇄)
+  description: "Status: done"
 
 - name: 보류
   color: 9E9E9E
-  description: 작업 일시 중단 상태
+  description: "Status: on hold"
 
 - name: 취소
   color: f28b25
-  description: 작업 취소됨
+  description: "Status: cancelled"
 
 - name: bug
   color: B60205
-  description: 동작 오류 제보 (버그)
+  description: "Something does not work"
 
 - name: feature
   color: 1D76DB
-  description: 새 기능 제안
+  description: "New feature or improvement"
 
 - name: good first issue
   color: 7057FF
-  description: 처음 기여하기 좋은 작은 이슈
+  description: "Small, well-scoped issue for new contributors"
 
 - name: help wanted
   color: 008672
-  description: 기여 도움을 기다리는 이슈
+  description: "Contributions welcome"
 
 - name: data-source
   color: 0E8A16
-  description: 새 학교 정보 출처 제안
+  description: "Proposal for a new school data source"
 
 - name: dependencies
   color: 0366D6
-  description: 의존성 업데이트 (Dependabot)
+  description: "Dependency updates (Dependabot)"
 
 - name: github_actions
   color: "000000"
-  description: GitHub Actions 업데이트 (Dependabot)
+  description: "GitHub Actions updates (Dependabot)"
 
 - name: java
   color: FFA221
-  description: Java 코드 변경
+  description: "Java code"
 
 - name: javascript
   color: 168700
-  description: JavaScript 코드 변경
+  description: "JavaScript code"
+
+- name: question
+  color: D876E3
+  description: "Question about using the library"
+
+- name: python
+  color: 3572A5
+  description: "Python code"

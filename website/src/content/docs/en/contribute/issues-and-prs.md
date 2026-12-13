@@ -3,14 +3,14 @@ title: Issues and pull requests
 description: How to open an issue first, what never to post, labels and Discussions, private security reports, pull request rules and the license.
 ---
 
-Bug reports, fixes for portal changes and docs improvements are all welcome. Issues and PRs in English or Korean are fine.
+Bug reports, fixes for portal changes and docs improvements are all welcome. Write issues, pull requests and commit messages in English. If English is hard, an issue in Korean is fine too.
 
 ## Start with an issue
 
 - Bugs: include the error code (`SejongAuthException.getErrorCode()` and so on), the method you called, and the language and version.
 - If authentication broke because the portal changed, first check whether the [live demo](../../#demo) reproduces it.
 - For larger changes, agree on the direction in an issue before opening a PR.
-- For a new school data source, use the `새 정보 출처 제안` (new data source proposal) template. The steps are in [Add a new data source](../add-data-source/).
+- For a new school data source, use the **Data source proposal** form. The steps are in [Add a new data source](../add-data-source/).
 
 :::danger
 Never post student IDs, passwords, names, contact details, session values or raw real responses in an issue, PR or comment. Use field names and made-up values only.
@@ -22,6 +22,7 @@ Never post student IDs, passwords, names, contact details, session values or raw
 |---|---|
 | `good first issue` | Fits someone who is new |
 | `help wanted` | Issues that need a hand |
+| `question` | Questions about the library |
 | `data-source` | Proposals of new school data sources |
 
 ## Where to post
@@ -31,7 +32,7 @@ Never post student IDs, passwords, names, contact details, session values or raw
 | Ask a usage question, suggest something, share a data source idea | [Discussions](https://github.com/Cassiiopeia/pro-sejongpeia/discussions) |
 | Report a bug (a reproducible problem) | [Issues](https://github.com/Cassiiopeia/pro-sejongpeia/issues/new/choose) |
 | Report a vulnerability | [Private reporting](https://github.com/Cassiiopeia/pro-sejongpeia/security/advisories/new), not a public issue |
-| Fix or add something yourself | [CONTRIBUTING.en.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/CONTRIBUTING.en.md) |
+| Fix or add something yourself | [CONTRIBUTING.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/CONTRIBUTING.md) |
 
 Check the [FAQ](../../faq/) and the [error codes](../../auth/error-codes/) first. This is a personal open-source project and answers come from volunteers, so they can take time.
 
@@ -59,4 +60,4 @@ PRs written with a coding agent are welcome. The person submitting the PR must r
 
 ## Code of conduct and license
 
-Participants follow the [Code of Conduct](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/CODE_OF_CONDUCT.en.md). Contributions are released under the [MIT License](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/LICENSE).
+Participants follow the [Code of Conduct](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/CODE_OF_CONDUCT.md). Contributions are released under the [MIT License](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/LICENSE).

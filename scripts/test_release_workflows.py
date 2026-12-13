@@ -85,6 +85,19 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertEqual(text.count("_exit_code=${PIPESTATUS[0]}"), 3)
         self.assertNotIn("_exit_code=$?", text)
 
+    def test_checks_do_not_run_on_the_release_pr(self):
+        # 봇이 main 에 푸시하면 릴리스 PR 의 실행이 승인 대기 후 만료돼 빨간 표시가 남음
+        for name in ("PROJECT-SEJONG-DOCS-CHECK.yml", "PROJECT-SEJONG-NODE-CI.yml", "PROJECT-SEJONG-PYTHON-CI.yml"):
+            text = (WORKFLOWS / name).read_text(encoding="utf-8")
+            self.assertIn('branches-ignore: ["deploy"]', text, name)
+
+    def test_label_sync_reads_the_label_file(self):
+        # ghaction-github-labeler v7 은 입력 이름이 files (yaml-file 은 무시되고 실패)
+        text = (WORKFLOWS / "PROJECT-COMMON-SYNC-ISSUE-LABELS.yaml").read_text(encoding="utf-8")
+        self.assertIn("files: .github/config/issue-labels.yml", text)
+        self.assertNotIn("yaml-file:", text)
+        self.assertIn('branches: ["main"]', text)
+
     def test_workflow_commits_do_not_skip_ci(self):
         # [skip ci] 가 HEAD 면 pull_request 워크플로우(릴리스)가 실행되지 않음
         for path in WORKFLOWS.glob("*.y*ml"):

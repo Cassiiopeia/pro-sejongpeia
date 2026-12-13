@@ -69,6 +69,11 @@ cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node 
 - Java: Javadoc cannot see Lombok builders, so never name builder types in signatures or `{@link}`. Models use `@Getter @Builder`.
 - 코드에는 한 줄 요약, 상세 인자·반환·실패는 spec/api-index.json: comments and docstrings are short Korean one-liners (summary, `input > output`, `A > B` flow), no `@param`/`@return`/`@throws` blocks, no multi-line docstrings, no narrative paragraphs, no change history. Parameter, return and failure details live only in `spec/api-index.json` (the site `api.json` and docs are generated from it). Logs are English with a `[feature]` prefix.
 
+## Language
+
+- Everything public on GitHub is written in English: issues, pull requests, comments, commit messages and release notes.
+- Community documents (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`) are English in `X.md` and Korean in `X.ko.md`; update both together.
+
 ## Do not
 
 - Do not call the real portal with credentials in tests or scripts you add. Live checks are `scripts/live-check.sh` / `verify-live.sh`, run by the maintainer's workflow with secrets. Never try wrong passwords (account lock).
@@ -80,5 +85,5 @@ cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node 
 ## Git
 
 - Branch from `main` (branch name `<date>_#<issue>_<type>_<title>`), PR against `main`. A merge to `main` that touches `website/` deploys the docs.
-- Commit message: `<issue title> : <type> : <summary> <issue URL>`, in English. Do not add co-author trailers. Commit and push only when asked.
+- Commit message: `<issue title> : <type> : <summary> <issue URL>`. Do not add co-author trailers. Commit and push only when asked.
 - Never write the skip-CI marker (the words `skip ci` in square brackets) anywhere in a commit message, not even to describe it: GitHub then skips every workflow, including the release.

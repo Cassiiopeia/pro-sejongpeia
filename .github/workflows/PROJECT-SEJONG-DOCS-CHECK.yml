@@ -24,6 +24,8 @@ on:
       - "java/src/main/**"
       - ".github/workflows/PROJECT-SEJONG-DOCS-CHECK.yml"
   pull_request:
+    # 릴리스 PR(main > deploy)은 main push 에서 이미 점검
+    branches-ignore: ["deploy"]
     paths:
       - "**.md"
       - "scripts/check-docs.py"
