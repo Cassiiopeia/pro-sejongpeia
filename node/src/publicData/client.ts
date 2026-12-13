@@ -6,6 +6,7 @@ import { CampusSource } from './campusSource.js';
 import { DEFAULT_DORMITORY_LOCATION, DormitorySource } from './dormitorySource.js';
 import { ExtracurricularSource } from './extracurricularSource.js';
 import { PublicDataFetcher } from './fetcher.js';
+import { ErrorCode, SejongAuthError } from '../common/errors.js';
 import type {
   CafeteriaMenuItem, CafeteriaPlace, CalendarEvent, CampusPlace, CourseType, CurriculumCourse, Department, DormitoryMenuDay, DormitoryNotices,
   ExtracurricularEvent, Lecture, OrganizationCategory, SelectiveDomain, Term,
@@ -21,6 +22,13 @@ export type * from './queries.js';
 
 const DEFAULT_FAILURE_CACHE_SECONDS = 60;
 const DEFAULT_CACHE_MAX_ENTRIES = 500;
+
+function requireQuery<T>(query: T, method: string): T {
+  if (query === undefined || query === null) {
+    throw new SejongAuthError(ErrorCode.INVALID_INPUT, `${method}() requires a query object.`);
+  }
+  return query;
+}
 
 export interface SejongPublicDataOptions {
   /** 요청 제한 시간 (초, 기본 10) */
@@ -86,7 +94,7 @@ export class SejongPublicData {
 
   /** 학기의 학과 목록: 기관 구분·연도·학기 코드 > Department 목록 */
   departments(query: DepartmentsQuery): Promise<Department[]> {
-    return this.academic.departments(query);
+    return this.academic.departments(requireQuery(query, 'departments'));
   }
 
   /** 이수 구분 목록 (공필, 전필 등) */
@@ -101,22 +109,22 @@ export class SejongPublicData {
 
   /** 개설 강좌 검색: 학과 코드·과목명·교수명은 선택, 모두 비우면 그 학기 전체 (학부 약 2,800행·2.4MB) */
   lectures(query: LecturesQuery): Promise<Lecture[]> {
-    return this.academic.lectures(query);
+    return this.academic.lectures(requireQuery(query, 'lectures'));
   }
 
   /** 학과 교육과정의 과목 1건 (학년·학기·이수구분·학점·교과목 개요) */
   curriculumCourses(query: CurriculumCoursesQuery): Promise<CurriculumCourse[]> {
-    return this.academic.curriculumCourses(query);
+    return this.academic.curriculumCourses(requireQuery(query, 'curriculumCourses'));
   }
 
   /** 학부·대학원 홈페이지 학사일정: 기간·분류 > CalendarEvent 목록 */
   calendar(query: CalendarQuery): Promise<CalendarEvent[]> {
-    return this.calendarSource.calendar(query);
+    return this.calendarSource.calendar(requireQuery(query, 'calendar'));
   }
 
   /** 대학원 사이트별 한 달 학사일정 (날짜는 MM.dd 형태) */
   graduateCalendar(query: GraduateCalendarQuery): Promise<CalendarEvent[]> {
-    return this.calendarSource.graduateCalendar(query);
+    return this.calendarSource.graduateCalendar(requireQuery(query, 'graduateCalendar'));
   }
 
   /** 기숙사 일주일 식단 (7일: 조식·중식·석식·대체) */
@@ -146,6 +154,6 @@ export class SejongPublicData {
 
   /** 비교과 프로그램 일정: 기간·분류 > ExtracurricularEvent 목록 */
   extracurricularEvents(query: ExtracurricularEventsQuery): Promise<ExtracurricularEvent[]> {
-    return this.extracurricular.extracurricularEvents(query);
+    return this.extracurricular.extracurricularEvents(requireQuery(query, 'extracurricularEvents'));
   }
 }
