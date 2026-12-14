@@ -101,7 +101,7 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
 
 ## 문서 언어
 
-- 커뮤니티 문서(`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`)는 `X.md` 가 영어, `X.ko.md` 가 한국어입니다. `docs/` 문서는 `X.md` 가 한국어, `X.en.md` 가 영어입니다. 새 언어는 `X.<언어코드>.md` 로 추가합니다.
+- 커뮤니티 문서(`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`)와 `docs/` 문서는 `X.md` 가 영어, `X.ko.md` 가 한국어입니다. 새 언어는 `X.<언어코드>.md` 로 추가합니다.
 - 문서 맨 위 언어 전환 줄에 같은 문서의 모든 언어를 링크합니다 (예: `[English](CONTRIBUTING.md) | 한국어`).
 - 문서를 고치면 번역도 같은 PR에서 고칩니다. 번역을 못 하면 PR 설명에 적어 주세요.
 - `README.md`의 `## 최신 버전 :` 줄은 릴리스 워크플로우가 갱신하므로 직접 고치지 않습니다.
@@ -140,7 +140,7 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
 
 - 메서드 이름은 Python `snake_case`, Node와 Java `camelCase`입니다. 쓰지 않은 학교 필드는 `extra`에 담습니다.
 - 로그인이 필요한 소스는 이 절차의 대상이 아닙니다. 소스끼리는 서로 임포트할 수 없어서 로그인 세션을 어떻게 나눌지 설계가 필요하니, 이슈에서 먼저 방향을 맞춰 주세요.
-- 공개 메서드나 결과 필드를 더하거나 바꾸면 [API 안정성 정책](docs/API_STABILITY.md)의 「공개 API」 목록과 [통합 예시](docs/INTEGRATION_EXAMPLES.md)가 여전히 맞는지 확인하세요.
+- 공개 메서드나 결과 필드를 더하거나 바꾸면 [API 안정성 정책](docs/API_STABILITY.ko.md)의 「공개 API」 목록과 [통합 예시](docs/INTEGRATION_EXAMPLES.ko.md)가 여전히 맞는지 확인하세요.
 
 ## 새 기능을 추가했다면
 
