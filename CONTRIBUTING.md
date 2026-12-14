@@ -12,6 +12,7 @@ If you work with a coding agent (Claude Code, Cursor, Codex and so on), have it 
 
 ## Start with an issue
 
+- To work on a `good first issue` or `help wanted` issue, comment `/assign` on its own line and a bot assigns it to you (`/unassign` gives it back), so two people do not fix the same thing. If no pull request is linked within 7 days, the issue is free again.
 - Bugs: include the error code (`SejongAuthException.getErrorCode()`) and the method you called. Never post student IDs, passwords or other personal data.
 - If authentication broke because the portal changed, first check whether the [live demo](https://cassiiopeia.github.io/pro-sejongpeia/#demo) reproduces it.
 - For larger changes, agree on the direction in an issue before opening a PR.
