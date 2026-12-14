@@ -34,19 +34,8 @@ class SuhSejongAuthEngineTest {
   SejongTestAccountProperties testAccountProperties;
 
   @Test
-  public void mainTest() {
-    log.info("============ 테스트시작 ============");
-
-    sejongAuthService_테스트();
-
-    log.info("============ 테스트종료 ============");
-  }
-
-  public void sejongAuthService_테스트() {
-    // TODO: 테스트 로직 작성
-    log.info("테스트 실행중");
+  void engineBeanIsRegistered() {
     assertNotNull(suhSejongAuthEngine, "SejongAuthService가 정상적으로 주입되어야 합니다.");
-    log.info("SejongAuthService 빈 주입 확인 완료");
   }
 
   @Test
