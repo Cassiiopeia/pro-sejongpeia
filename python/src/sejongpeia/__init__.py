@@ -3,6 +3,8 @@
     result = authenticate("21011234", "password")
 """
 
+from typing import List, Union
+
 from .auth.client import SejongAuthClient
 from .auth.models import (
     ClassicCertification,
@@ -32,7 +34,9 @@ def authenticate(student_id: str, password: str, include_raw: bool = False, incl
     return _default_client.authenticate(student_id, password, include_raw=include_raw, include_extra=include_extra)
 
 
-def fetch_sis_business_periods(student_id: str, password: str, year, month=""):
+def fetch_sis_business_periods(
+    student_id: str, password: str, year: Union[int, str], month: Union[int, str] = ""
+) -> List[SisBusinessPeriod]:
     """SIS 학사 업무 기간 (로그인 필요): SejongAuthClient.fetch_sis_business_periods 와 같음"""
     return _default_client.fetch_sis_business_periods(student_id, password, year, month)
 
