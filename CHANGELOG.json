@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-13T16:00:17Z",
-    "currentVersion": "1.2.89",
+    "lastUpdated": "2026-12-15T10:55:10Z",
+    "currentVersion": "1.2.104",
     "projectType": "spring",
-    "totalReleases": 32,
+    "totalReleases": 33,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,53 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.104",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-15",
+      "pr_number": 223,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **Bug fixes**\n  * Node: calling a public data method without arguments now names the missing query input instead of throwing a raw TypeError\n  * Python: the top-level `fetch_sis_business_periods` has type hints\n  * Publishing to Nexus no longer fails once while resolving a Gradle plugin\n  * The generated `CHANGELOG.md` header is written in English\n  * Dependabot no longer raises `@types/node` above the minimum Node line\n\n* **Improvements**\n  * Spring Boot 4.1.3 and Gradle 9.9.4\n  * The PyPI package lists the supported Python versions (3.9, 3.12, 3.13) and is marked as typed\n  * The docs under `docs/` are English by default, with Korean in `.ko.md` files\n  * An `.editorconfig` that matches the existing code style\n\n* **Documentation**\n  * A Tests and checks section in CONTRIBUTING, and SejongPublicData settings in the Python and Node READMEs\n\n* **Other**\n  * Contributors can claim an issue by commenting `/assign`\n  * The leftover TODO test is replaced by a clearly named one\n\nThanks to Bernardo Araújo Iannini and sws168 for their contributions to this release.",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "Node: calling a public data method without arguments now names the missing query input instead of throwing a raw TypeError",
+            "Python: the top-level `fetch_sis_business_periods` has type hints",
+            "Publishing to Nexus no longer fails once while resolving a Gradle plugin",
+            "The generated `CHANGELOG.md` header is written in English",
+            "Dependabot no longer raises `@types/node` above the minimum Node line"
+          ]
+        },
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "Spring Boot 4.1.3 and Gradle 9.9.4",
+            "The PyPI package lists the supported Python versions (3.9, 3.12, 3.13) and is marked as typed",
+            "The docs under `docs/` are English by default, with Korean in `.ko.md` files",
+            "An `.editorconfig` that matches the existing code style"
+          ]
+        },
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "A Tests and checks section in CONTRIBUTING, and SejongPublicData settings in the Python and Node READMEs"
+          ]
+        },
+        "other": {
+          "title": "Other",
+          "items": [
+            "Contributors can claim an issue by commenting `/assign`",
+            "The leftover TODO test is replaced by a clearly named one"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.89",
       "project_type": "spring",
