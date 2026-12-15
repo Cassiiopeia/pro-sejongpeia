@@ -108,7 +108,7 @@ flowchart LR
 ```
 <!-- diagram:choose:end -->
 
-[학생 인증 붙이기](https://cassiiopeia.github.io/pro-sejongpeia/guides/student-verification/) · [학과·강의 검색](https://cassiiopeia.github.io/pro-sejongpeia/guides/department-lecture-search/) · [학사일정 위젯](https://cassiiopeia.github.io/pro-sejongpeia/guides/academic-calendar/) · [기숙사·학식 봇](https://cassiiopeia.github.io/pro-sejongpeia/guides/dormitory-cafeteria-bot/) · [학교 데이터 레퍼런스](https://cassiiopeia.github.io/pro-sejongpeia/data/overview/). 모든 예시는 세 언어로 있습니다 ([통합 예시](docs/INTEGRATION_EXAMPLES.md)).
+[학생 인증 붙이기](https://cassiiopeia.github.io/pro-sejongpeia/guides/student-verification/) · [학과·강의 검색](https://cassiiopeia.github.io/pro-sejongpeia/guides/department-lecture-search/) · [학사일정 위젯](https://cassiiopeia.github.io/pro-sejongpeia/guides/academic-calendar/) · [기숙사·학식 봇](https://cassiiopeia.github.io/pro-sejongpeia/guides/dormitory-cafeteria-bot/) · [학교 데이터 레퍼런스](https://cassiiopeia.github.io/pro-sejongpeia/data/overview/). 모든 예시는 세 언어로 있습니다 ([통합 예시](docs/INTEGRATION_EXAMPLES.ko.md)).
 
 ## 바로 해 보기
 
@@ -201,7 +201,7 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 > 아래 중 하나라도 해당하면 도입 전에 읽어 보세요.
 
 - **학교가 보증하는 API가 필요할 때.** 문서로 공개된 API가 아니라 학교 웹 화면이 쓰는 비공식 주소를 따라갑니다. 학교가 바꾸면 멈출 수 있고, 매일 점검해 깨지면 이슈로 고치지만 수정 시점은 약속하지 않습니다.
-- **하위 호환이 필요할 때.** 같은 `1.x` 안에서도 깨지는 변경이 있을 수 있으니 버전을 고정하세요 ([API 안정성](docs/API_STABILITY.md)).
+- **하위 호환이 필요할 때.** 같은 `1.x` 안에서도 깨지는 변경이 있을 수 있으니 버전을 고정하세요 ([API 안정성](docs/API_STABILITY.ko.md)).
 - **브라우저나 앱에서 직접 부르고 싶을 때.** 비밀번호가 제3자 코드에 노출되므로 서버에서만 호출하세요.
 - **실시간 값이 꼭 필요할 때.** 공개 데이터는 기본 24시간 캐시입니다. 학교 쪽이 실패하면 예외 대신 마지막 값이나 빈 목록을 돌려주므로, 빈 목록이 「데이터 없음」인지 「학교 쪽 문제」인지는 구분하지 못합니다.
 - **학교 값을 가공해 받고 싶을 때.** 학교가 준 문자열 그대로이고 코드표나 이름 매핑이 없습니다.
@@ -217,9 +217,9 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 | 설치부터 첫 호출, Spring 설정 | [빠른 시작](https://cassiiopeia.github.io/pro-sejongpeia/start/quickstart/) |
 | 인증 메서드, 결과 필드, 에러 코드, 설정 | [인증 레퍼런스](https://cassiiopeia.github.io/pro-sejongpeia/auth/methods/) ([결과 필드](https://cassiiopeia.github.io/pro-sejongpeia/auth/result-fields/), [에러 코드](https://cassiiopeia.github.io/pro-sejongpeia/auth/error-codes/), [설정](https://cassiiopeia.github.io/pro-sejongpeia/auth/configuration/)) |
 | 메서드별 요청과 응답 구조 | [학교 데이터 레퍼런스](https://cassiiopeia.github.io/pro-sejongpeia/data/overview/) |
-| 포털이 어떻게 막는지, 우리가 어떻게 풀었는지 | [이해하기](https://cassiiopeia.github.io/pro-sejongpeia/understand/legacy-tls/) ([SSO 흐름](https://cassiiopeia.github.io/pro-sejongpeia/understand/sso-flow/)), 로그인 흐름은 [DHC](docs/DHC_LOGIN_FLOW.md)·[SIS](docs/SIS_LOGIN_FLOW.md) |
+| 포털이 어떻게 막는지, 우리가 어떻게 풀었는지 | [이해하기](https://cassiiopeia.github.io/pro-sejongpeia/understand/legacy-tls/) ([SSO 흐름](https://cassiiopeia.github.io/pro-sejongpeia/understand/sso-flow/)), 로그인 흐름은 [DHC](docs/DHC_LOGIN_FLOW.ko.md)·[SIS](docs/SIS_LOGIN_FLOW.ko.md) |
 | 계약과 결과 스키마 | [spec/PUBLIC_DATA.md](spec/PUBLIC_DATA.md), [spec/RESULT_SCHEMA.md](spec/RESULT_SCHEMA.md), [spec/PORTAL_FLOW.md](spec/PORTAL_FLOW.md) |
-| 통합 예시, API 안정성 | [통합 예시](docs/INTEGRATION_EXAMPLES.md), [API 안정성 정책](docs/API_STABILITY.md) |
+| 통합 예시, API 안정성 | [통합 예시](docs/INTEGRATION_EXAMPLES.ko.md), [API 안정성 정책](docs/API_STABILITY.ko.md) |
 | 코딩 에이전트와 함께 쓰기 | [에이전트 가이드](https://cassiiopeia.github.io/pro-sejongpeia/guides/agents/) ([llms.txt](https://cassiiopeia.github.io/pro-sejongpeia/llms.txt), [api.json](https://cassiiopeia.github.io/pro-sejongpeia/api.json)), 기여하는 에이전트는 [AGENTS.md](AGENTS.md) |
 
 ## FAQ

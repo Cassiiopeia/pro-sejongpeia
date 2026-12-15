@@ -102,7 +102,7 @@ Live tests log in to the real Sejong portal, so they only run when you provide a
 
 ## Documentation languages
 
-- The community documents (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`) are English in `X.md` with Korean in `X.ko.md`. The documents under `docs/` are Korean in `X.md` with English in `X.en.md`. Add a new language as `X.<language code>.md`.
+- The community documents (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`) and the documents under `docs/` are English in `X.md` with Korean in `X.ko.md`. Add a new language as `X.<language code>.md`.
 - The language line at the top of each document links every language of that document (for example `English | [한국어](CONTRIBUTING.ko.md)`).
 - When you change a document, update its translations in the same PR. If you cannot, say so in the PR description.
 - The `## 최신 버전 :` line in `README.md` is updated by the release workflow; do not edit it by hand.
@@ -141,7 +141,7 @@ Tests enforce the dependency rule, which has three layers: common (`common`) imp
 
 - Method names are `snake_case` in Python and `camelCase` in Node and Java. School fields you do not map go into `extra`.
 - Login-required sources are not covered by this procedure. Sources cannot import each other, so how a login session would be shared needs a design; agree on the direction in an issue first.
-- When you add or change a public method or result field, check that the "Public API" list in the [API stability policy](docs/API_STABILITY.en.md) and the [integration examples](docs/INTEGRATION_EXAMPLES.en.md) are still correct.
+- When you add or change a public method or result field, check that the "Public API" list in the [API stability policy](docs/API_STABILITY.md) and the [integration examples](docs/INTEGRATION_EXAMPLES.md) are still correct.
 
 ## When you add a feature
 

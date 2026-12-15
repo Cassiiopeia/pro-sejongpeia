@@ -1,49 +1,49 @@
-# 통합 예시
+# Integration examples
 
-한국어 | [English](INTEGRATION_EXAMPLES.en.md)
+English | [한국어](INTEGRATION_EXAMPLES.ko.md)
 
-자주 쓰는 네 가지 용도를 Java, Python, Node.js로 복사해서 바로 쓸 수 있게 모았습니다. 시작 전에 [API 안정성 정책](API_STABILITY.md)(깨지는 변경이 생길 수 있어 버전을 고정하세요)을 먼저 읽어 보세요.
+Copy-paste examples for four common use cases in Java, Python and Node.js. Read the [API stability policy](API_STABILITY.md) first (breaking changes can happen, so pin the version).
 
-| 용도 | 로그인 |
+| Use case | Login |
 |---|---|
-| [1. 학생 인증 (동아리 가입)](#1-학생-인증-동아리-가입) | 필요 |
-| [2. 학과·강의 검색 페이지](#2-학과강의-검색-페이지) | 불필요 |
-| [3. 학사일정 위젯](#3-학사일정-위젯) | 불필요 |
-| [4. 기숙사·학식 안내 봇](#4-기숙사학식-안내-봇) | 불필요 |
+| [1. Student verification (club sign-up)](#1-student-verification-club-sign-up) | required |
+| [2. Department and lecture search page](#2-department-and-lecture-search-page) | not needed |
+| [3. Academic calendar widget](#3-academic-calendar-widget) | not needed |
+| [4. Dormitory and cafeteria info bot](#4-dormitory-and-cafeteria-info-bot) | not needed |
 
-학교 데이터는 바뀌므로 응답 예시의 값은 형태를 보여 주기 위한 것입니다. 예시 코드는 참고용이며, Java의 Spring 어노테이션(`@Service`, `@RestController` 등)은 Spring 의존성이 있는 프로젝트에서 그대로 쓰는 형태입니다.
+School data changes, so the values in the response examples only show the shape. The example code is for reference; the Java annotations (`@Service`, `@RestController`, ...) are meant for a project that has the Spring dependency.
 
-## 준비
+## Setup
 
 | Java / Spring Boot | Python | Node.js |
 |---|---|---|
 | `implementation "kr.suhsaechan:sejongpeia:<version>"` | `pip install pro-sejongpeia==<version>` | `npm install pro-sejongpeia@<version>` |
 
-- `<version>`은 최신 릴리스 번호입니다 ([Maven Central](https://central.sonatype.com/artifact/kr.suhsaechan/sejongpeia), [PyPI](https://pypi.org/project/pro-sejongpeia/), [npm](https://www.npmjs.com/package/pro-sejongpeia)).
-- Spring Boot는 `SuhSejongAuthEngine`과 `SejongPublicData`를 빈으로 등록합니다. 일반 Java는 [설정 문서](https://cassiiopeia.github.io/pro-sejongpeia/auth/configuration/)의 「Java: Spring 없이 쓰기」를 보세요.
-- `SejongPublicData`(공개 데이터)는 **프로세스당 하나만** 만들어 쓰세요. 메모리 캐시(기본 24시간)와 같은 요청 합치기가 인스턴스 안에 있습니다.
-- 공개 데이터는 학교 서버 실패 시 예외 없이 마지막 캐시 또는 **빈 목록**을 돌려줍니다. 빈 목록은 「데이터 없음」일 수도 「학교 쪽 문제」일 수도 있어, 화면에는 「불러오지 못했습니다」와 같은 안내를 함께 두는 것이 좋습니다.
-- Python 예시는 3.9 이상, Node 예시는 18 이상(ESM, 최상위 `await`)에서 동작하는 문법만 썼습니다.
+- `<version>` is the latest release number (see [Maven Central](https://central.sonatype.com/artifact/kr.suhsaechan/sejongpeia), [PyPI](https://pypi.org/project/pro-sejongpeia/), [npm](https://www.npmjs.com/package/pro-sejongpeia)).
+- Spring Boot registers `SuhSejongAuthEngine` and `SejongPublicData` as beans. For plain Java see "Java: without Spring" in the [configuration docs](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/configuration/).
+- Create **one** `SejongPublicData` per process. The in-memory cache (24 hours by default) and request coalescing live inside the instance.
+- When a school server fails, public data returns the last cached value or an **empty list** without throwing. An empty list can mean "no data" or "a problem on the school side", so show a hint such as "could not load" next to empty results.
+- The Python examples use syntax that works on 3.9+, the Node examples on 18+ (ESM, top-level `await`).
 
-## 1. 학생 인증 (동아리 가입)
+## 1. Student verification (club sign-up)
 
-가입 폼에서 받은 학번과 비밀번호로 재학 여부를 확인하고, 학번·이름·학과만 가져옵니다. 비밀번호는 저장하거나 로그에 남기지 않습니다.
+Take the student ID and password from a sign-up form, check enrollment, and fetch only student ID, name and major. The password is neither stored nor logged.
 
-### 요청 파라미터
+### Request parameters
 
-필드 이름은 Python `snake_case` 기준이고, Node.js와 Java는 `camelCase`입니다. 포털 로그인이 필요합니다.
+Names follow Python `snake_case`; Node.js and Java use `camelCase`. A portal login is required.
 
-| 메서드 | 파라미터 | 타입 | 필수 | 기본값 | 설명 |
+| Method | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|---|
-| `authenticate` | `student_id` | 문자열 | 예 | | 학번 |
-| | `password` | 문자열 | 예 | | 포털 비밀번호. 저장하거나 로그에 남기지 않음 |
-| | `include_raw` | boolean | 아니오 | `false` | 포털 원문(`rawHtml`, `rawJson`)도 받음 |
-| | `include_extra` | boolean | 아니오 | `false` | 학교가 주는 나머지 SIS 필드를 `extra`로 받음 |
-| `authenticate_dhc` | `student_id`, `password`, `include_raw` | | | | 학번·이름·학과·학년·학적 상태만 필요할 때 (연락처 조회 없이 더 가벼움) |
+| `authenticate` | `student_id` | string | Yes | | Student ID |
+| | `password` | string | Yes | | Portal password. Never stored or logged |
+| | `include_raw` | boolean | No | `false` | Also return the portal's raw text (`rawHtml`, `rawJson`) |
+| | `include_extra` | boolean | No | `false` | Return the school's remaining SIS fields as `extra` |
+| `authenticate_dhc` | `student_id`, `password`, `include_raw` | | | | When only student ID, name, major, year and status are needed (lighter, no contact lookup) |
 
-### 응답 데이터 구조
+### Response data structure
 
-`authenticate`가 돌려주는 결과(위쪽)와 예시 함수가 가입 폼에 돌려주는 값(아래쪽)입니다. 필드 이름은 Python `snake_case`이고(`student_id`), Node.js와 Java는 `camelCase`(`studentId`, `getStudentId()`)입니다. 값은 형태를 보여 주기 위한 가상의 예시입니다.
+The result `authenticate` returns (top) and the value the example function hands back to the sign-up form (bottom). Field names are Python `snake_case` (`student_id`); Node.js and Java use `camelCase` (`studentId`, `getStudentId()`). Values are made-up and only show the shape.
 
 ```json
 {
@@ -64,26 +64,26 @@
 { "verified": true, "student_id": "20000000", "name": "홍길동", "major": "컴퓨터공학과" }
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `student_id` / `name` / `major` | 학번 / 이름 / 학과(전공). 예시 함수가 돌려주는 값 |
-| `status` | 학적 상태 (재학, 휴학, 졸업 등). 포털 원문이라 표기가 바뀔 수 있음 |
-| `grade` | 학년 (문자열) |
-| `email` / `phone_number` / `english_name` / `user_category` | 연락처(SIS) 조회 결과. SIS 조회가 실패하면 `null`. 그 밖의 SIS 학교 코드 필드는 생략함 |
-| `verified` | 예시 함수가 `status`를 `재학`과 비교해 만든 값. 라이브러리 필드가 아님 |
+| `student_id` / `name` / `major` | Student ID / name / major. What the example function returns |
+| `status` | Enrollment status (enrolled, on leave, graduated, ...). The portal's own text, so the wording can change |
+| `grade` | Year of study (string) |
+| `email` / `phone_number` / `english_name` / `user_category` | Contact (SIS) lookup. `null` when the SIS lookup fails. The other SIS school-code fields are omitted here |
+| `verified` | Built by the example function by comparing `status` with the enrolled value. Not a library field |
 
-전체 필드는 [결과 필드](https://cassiiopeia.github.io/pro-sejongpeia/auth/result-fields/)를 보세요.
+All fields: [Result fields](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/result-fields/).
 
-**실패 시**: 비밀번호 오류, 계정 잠김 등은 `SejongAuthError`(에러 코드 포함)로 던져집니다. [에러 코드](https://cassiiopeia.github.io/pro-sejongpeia/auth/error-codes/)
+**On failure**: a wrong password, a locked account and so on are thrown as `SejongAuthError` (with an error code). [Error codes](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/error-codes/)
 
-### 알아둘 점
+### Good to know
 
-- **틀린 비밀번호를 반복해서 보내지 마세요.** 포털이 계정을 잠급니다. 라이브러리는 첫 실패에서 멈추지만, 누구나 학번을 입력할 수 있는 폼이라면 **학번별 실패 횟수를 제한**하세요 ([에러 코드](https://cassiiopeia.github.io/pro-sejongpeia/auth/error-codes/)).
-- `status`, `major`는 포털의 원문 문자열입니다. 위 `재학` 비교는 예시이며, 표기가 바뀔 수 있으니 한 곳에 상수로 두세요.
-- 한 번의 `authenticate`는 연락처(SIS) 조회까지 포함합니다. 학번·이름·학과만 필요하면 DHC만 부르는 `authenticate_dhc` / `authenticateDhc` / `authenticateWithDHC`가 더 가볍습니다 (결과 필드는 각각 [결과 필드](https://cassiiopeia.github.io/pro-sejongpeia/auth/result-fields/) 참고).
-- 서버에서만 호출하세요. 브라우저나 앱에서 직접 부르면 비밀번호가 제3자 코드에 노출됩니다.
+- **Never resend a wrong password repeatedly.** The portal locks the account. The library stops at the first failure, but if anyone can type a student ID into your form, **limit failures per student ID** (see the [error codes](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/error-codes/)).
+- `status` and `major` are the portal's own strings. The `재학` comparison above is an example; keep it as a constant in one place since the wording can change.
+- One `authenticate` call includes the contact (SIS) lookup. If you only need student ID, name and major, the DHC-only call `authenticate_dhc` / `authenticateDhc` / `authenticateWithDHC` is lighter (result fields in the [result fields](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/result-fields/)).
+- Call it from a server only. Calling from a browser or app exposes the password to third-party code.
 
-### 예시 코드
+### Example code
 
 **Python**
 
@@ -176,42 +176,42 @@ class StudentVerificationService {
 }
 ```
 
-## 2. 학과·강의 검색 페이지
+## 2. Department and lecture search page
 
-학과 목록과 개설강좌를 JSON으로 내려주는 작은 서버입니다. 프런트엔드는 이 두 주소만 부르면 됩니다.
+A small server that returns departments and lectures as JSON. A front end only needs these two URLs.
 
-- `GET /departments` : 학과 코드, 단과대, 학과 이름
-- `GET /lectures?department=<학과 코드>&name=<과목명>` : 둘 중 하나는 필수 (이 예시 서버가 정한 규칙이며, 라이브러리는 조건을 모두 비우면 그 학기 전체를 줍니다)
+- `GET /departments`: department code, college, department name
+- `GET /lectures?department=<department code>&name=<course name>`: one of the two is required (a rule of this example server; the library returns the whole term when all conditions are empty)
 
-### 요청 파라미터
+### Request parameters
 
-예시 서버의 HTTP 요청과, 그 안에서 부르는 라이브러리 메서드입니다. 필드 이름은 Python `snake_case` 기준이고, Node.js는 `camelCase` 객체 인자, Java는 위치 인자입니다. 로그인은 필요 없습니다.
+The example server's HTTP request, and the library methods it calls. Names follow Python `snake_case`; Node.js takes a `camelCase` options object and Java takes positional arguments. No login is needed.
 
-**예시 서버**
+**Example server**
 
-| 주소 | 파라미터 | 필수 | 설명 |
+| URL | Parameter | Required | Meaning |
 |---|---|---|---|
-| `GET /departments` | | | 파라미터 없음 |
-| `GET /lectures` | `department` | 아니오 | 학과 코드 |
-| | `name` | 아니오 | 과목명 (부분 일치). 둘 중 하나는 필수인 것은 이 예시 서버가 정한 규칙 |
+| `GET /departments` | | | No parameters |
+| `GET /lectures` | `department` | No | Department code |
+| | `name` | No | Course name (substring). Requiring one of the two is a rule of this example server |
 
-**라이브러리 메서드**
+**Library methods**
 
-| 메서드 | 파라미터 | 타입 | 필수 | 기본값 | 설명 |
+| Method | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|---|
-| `departments` | `category_code` | 문자열 | 예 | | 소속 분류 (`20` 학부) |
-| | `year` | 문자열 | 예 | | 연도 |
-| | `semester_code` | 문자열 | 예 | | 학기 코드 (`10` 1학기, `20` 2학기, `11`·`21` 계절학기) |
-| `lectures` | `category_code`, `year`, `semester_code` | 문자열 | 예 | | 위와 같음 |
-| | `department_code` | 문자열 | 아니오 | 빈 문자열 | 학과 코드 |
-| | `course_name` | 문자열 | 아니오 | 빈 문자열 | 과목명 |
-| | `instructor_name` | 문자열 | 아니오 | 빈 문자열 | 교수명. 세 조건을 모두 비우면 그 학기 전체 |
+| `departments` | `category_code` | string | Yes | | Organization category (`20` undergraduate) |
+| | `year` | string | Yes | | Year |
+| | `semester_code` | string | Yes | | Semester code (`10` first, `20` second, `11` and `21` seasonal) |
+| `lectures` | `category_code`, `year`, `semester_code` | string | Yes | | Same as above |
+| | `department_code` | string | No | empty string | Department code |
+| | `course_name` | string | No | empty string | Course name |
+| | `instructor_name` | string | No | empty string | Instructor name. With all three conditions empty you get the whole term |
 
-코드 값은 모두 학교 값이며 목록은 `organization_categories()`, `terms(...)`로 받습니다 ([학과·학기 코드](https://cassiiopeia.github.io/pro-sejongpeia/data/codes/)).
+All code values are the school's own; list them with `organization_categories()` and `terms(...)` ([Department and term codes](https://cassiiopeia.github.io/pro-sejongpeia/en/data/codes/)).
 
-### 응답 데이터 구조
+### Response data structure
 
-예시 서버가 내려주는 JSON입니다. 위쪽이 `GET /departments`, 아래쪽이 `GET /lectures?...`의 응답이며, 값은 형태를 보여 주기 위한 예시입니다. 키 이름은 Python 예시 기준이고 Node.js 예시는 `course_number`가 `courseNumber`입니다. Java 컨트롤러는 라이브러리 모델(`Department`, `Lecture`)을 그대로 돌려주므로 필드가 더 많고 이름은 `camelCase`입니다.
+The JSON the example server returns. The top block is the response of `GET /departments`, the bottom one of `GET /lectures?...`; values only show the shape. Key names follow the Python example; in the Node.js example `course_number` is `courseNumber`. The Java controller returns the library models (`Department`, `Lecture`) as they are, so it has more fields, named in `camelCase`.
 
 ```json
 [
@@ -232,29 +232,29 @@ class StudentVerificationService {
 ]
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `code` | 학과 코드. `/lectures?department=`에 그대로 넘김 |
-| `college` / `name` | 단과대 / 학과(또는 전공) 이름 |
-| `course` / `department` | 과목명 / 개설 학과 이름 |
-| `schedule` | 요일과 시간 (학교 원문, 예: `화13:00-15:00`) |
-| `credits` | 학점 (문자열) |
-| `course_number` | 교과목 번호. 교육과정 조회에 이어서 쓸 수 있음 |
+| `code` | Department code. Pass it as-is to `/lectures?department=` |
+| `college` / `name` | College / department (or major) name |
+| `course` / `department` | Course name / offering department name |
+| `schedule` | Weekday and time (school text, for example `화13:00-15:00`) |
+| `credits` | Credits (string) |
+| `course_number` | Course number. Usable to continue to the curriculum lookup |
 
-라이브러리가 돌려주는 전체 필드(`extra` 포함)는 [개설강좌](https://cassiiopeia.github.io/pro-sejongpeia/data/lectures/#응답-데이터-구조)와 [학과·학기 코드](https://cassiiopeia.github.io/pro-sejongpeia/data/codes/#응답-데이터-구조)를 보세요.
+For every field the library returns, see [Course listings](https://cassiiopeia.github.io/pro-sejongpeia/en/data/lectures/#response-data-structure) and [Department and term codes](https://cassiiopeia.github.io/pro-sejongpeia/en/data/codes/#response-data-structure).
 
-**실패 시**: 학교 서버가 실패하면 예외 없이 마지막 캐시 또는 빈 목록입니다. 예시 서버는 이를 빈 배열(`[]`)로 내려줍니다.
+**On failure**: when the school server fails you get the last cached value or an empty list, without an exception. The example server returns it as an empty array (`[]`).
 
-### 알아둘 점
+### Good to know
 
-- `lectures`의 학과 코드, 과목명, 교수명은 모두 선택입니다. **모두 비우면 그 학기 전체**를 받는데 응답이 수 MB로 크므로([spec/PUBLIC_DATA.md](../spec/PUBLIC_DATA.md)), 예시 서버는 조건을 필수로 했습니다. 전체가 필요하면 학과 단위로 나눠 조회하세요.
-- 강의 결과에는 교수 이름(`instructor`)도 들어 있습니다. 예시는 필요한 필드만 골라서 내려주고, 외부에 공개할 때는 어떤 필드를 낼지 직접 정하세요.
-- 과목명 검색은 부분 일치입니다. 결과가 0건인 이름도 있으므로 빈 결과 안내가 필요합니다.
-- 강의의 `course_number`와 `department_code`로 학과 교육과정의 학년·학기·교과목 개요(`curriculum_courses`)를 이어서 조회할 수 있습니다.
+- Department code, course name and instructor name of `lectures` are all optional. **With all of them empty you get the whole term**: a response of several MB (see [spec/PUBLIC_DATA.md](../spec/PUBLIC_DATA.md)), so the example server requires a condition. If you need everything, query department by department.
+- Lecture results include the instructor name (`instructor`). The examples return only selected fields; decide which fields to expose when you publish this.
+- Course-name search matches substrings. Some names return 0 results, so show an empty-result hint.
+- A lecture's `course_number` and `department_code` lead on to the department curriculum entry (grade, semester, course overview) with `curriculum_courses`.
 
-### 예시 코드
+### Example code
 
-**Python** (표준 라이브러리 서버)
+**Python** (standard library server)
 
 ```python
 import json
@@ -391,25 +391,25 @@ class LectureSearchController {
 }
 ```
 
-## 3. 학사일정 위젯
+## 3. Academic calendar widget
 
-오늘부터 30일 안의 학부 학사일정을 시작일 순으로 보여 줍니다.
+Shows the undergraduate academic events within the next 30 days, ordered by start date.
 
-### 요청 파라미터
+### Request parameters
 
-필드 이름은 Python `snake_case` 기준이고, Node.js는 `camelCase` 객체 인자(`{ start, end }`), Java는 위치 인자입니다. 로그인은 필요 없습니다.
+Names follow Python `snake_case`; Node.js takes a `camelCase` options object (`{ start, end }`) and Java takes positional arguments. No login is needed.
 
-| 메서드 | 파라미터 | 타입 | 필수 | 기본값 | 설명 |
+| Method | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|---|
-| `calendar` | `start` | 문자열 | 예 | | 시작일 (`yyyy-MM-dd`) |
-| | `end` | 문자열 | 예 | | 종료일 (`yyyy-MM-dd`) |
-| | `category_code` | 문자열 | 아니오 | `0001` | 분류 코드. `0001` 학부, `0002`~`0007` 대학원. 분류가 늘어도 코드만 바꿔 넘기면 됨 |
-| `graduate_calendar` | `site_id` | 문자열 | 예 | | 대학원 사이트 이름 (예: `graduate`). 호출하는 쪽이 넘기므로 새 대학원이 생겨도 릴리스가 필요 없음 |
-| | `year` / `month` | 정수 | 예 | | 조회할 연도 / 월 |
+| `calendar` | `start` | string | Yes | | Start date (`yyyy-MM-dd`) |
+| | `end` | string | Yes | | End date (`yyyy-MM-dd`) |
+| | `category_code` | string | No | `0001` | Category code. `0001` undergraduate, `0002` to `0007` graduate. New categories only need a different code |
+| `graduate_calendar` | `site_id` | string | Yes | | Graduate site name (for example `graduate`). The caller passes it, so a new graduate school needs no release |
+| | `year` / `month` | integer | Yes | | Year / month to fetch |
 
-### 응답 데이터 구조
+### Response data structure
 
-`calendar(start, end)`가 돌려주는 목록의 한 건입니다. 필드 이름은 Python `snake_case`이고, Node.js는 `camelCase`(`start_date` → `startDate`), Java는 getter(`getStartDate()`)입니다. 값은 형태를 보여 주기 위한 예시입니다.
+One entry of the list `calendar(start, end)` returns. Field names are Python `snake_case`; Node.js uses `camelCase` (`start_date` -> `startDate`) and Java uses getters (`getStartDate()`). Values only show the shape.
 
 ```json
 [
@@ -427,25 +427,25 @@ class LectureSearchController {
 ]
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `title` / `title_en` | 제목 / 영문 제목 (학교 원문) |
-| `start_date` / `end_date` | 시작일 / 종료일 (학부는 `yyyy-MM-dd`, 하루짜리는 같은 값) |
-| `year` / `month` | 일정이 속한 연도 / 월 |
-| `category_code` / `category_name` | 분류 코드 / 이름 (`0001` 학부) |
-| `extra` | 그 밖의 학교 필드 (학부 일정은 비어 있음) |
+| `title` / `title_en` | Title / English title (school text) |
+| `start_date` / `end_date` | Start / end date (`yyyy-MM-dd` for undergraduate; same value for a one-day event) |
+| `year` / `month` | Year / month the entry belongs to |
+| `category_code` / `category_name` | Category code / name (`0001` is undergraduate) |
+| `extra` | Other school fields (empty for undergraduate events) |
 
-전체 필드는 [학사일정](https://cassiiopeia.github.io/pro-sejongpeia/data/calendar/#응답-데이터-구조)을 보세요.
+All fields: [Academic calendar](https://cassiiopeia.github.io/pro-sejongpeia/en/data/calendar/#response-data-structure).
 
-**실패 시**: 학교 서버가 실패하면 예외 없이 마지막 캐시 또는 빈 목록입니다. 일정이 없는 기간과 구분되지 않습니다.
+**On failure**: when the school server fails you get the last cached value or an empty list, without an exception. It looks the same as a period with no events.
 
-### 알아둘 점
+### Good to know
 
-- `calendar(start, end, category_code="0001")`: `0001`이 학부이고, 대학원 일정은 `0002`~`0007` 또는 사이트별 `graduate_calendar(site_id, year, month)`입니다. 날짜 형식 차이는 [spec/PUBLIC_DATA.md](../spec/PUBLIC_DATA.md)를 보세요.
-- 위젯이 열릴 때마다 학교에 요청하지 않습니다. 같은 인자는 24시간 캐시됩니다.
-- 제목은 학교 원문입니다. 영문 제목은 `title_en` / `titleEn`입니다.
+- `calendar(start, end, category_code="0001")`: `0001` is undergraduate; graduate schedules are `0002` to `0007`, or per site with `graduate_calendar(site_id, year, month)`. See [spec/PUBLIC_DATA.md](../spec/PUBLIC_DATA.md) for the date format differences.
+- Opening the widget does not hit the school each time. The same arguments are cached for 24 hours.
+- Titles are the school's own text (Korean). The English title is `title_en` / `titleEn`.
 
-### 예시 코드
+### Example code
 
 **Python**
 
@@ -513,29 +513,29 @@ class AcademicCalendarWidget {
 }
 ```
 
-## 4. 기숙사·학식 안내 봇
+## 4. Dormitory and cafeteria info bot
 
-오늘의 기숙사 식단, 학식, 기숙사 공지를 메시지 문자열로 만듭니다. 슬랙, 디스코드, 카카오 등 보내는 쪽에 붙이면 됩니다.
+Builds today's dormitory menu, cafeteria menus and dormitory notices as message strings. Attach it to whatever sends them: Slack, Discord, Kakao and so on.
 
-### 요청 파라미터
+### Request parameters
 
-필드 이름은 Python `snake_case` 기준이고, Node.js는 `camelCase` 객체 인자(`{ rows: 3 }`), Java는 위치 인자입니다. 로그인은 필요 없습니다.
+Names follow Python `snake_case`; Node.js takes a `camelCase` options object (`{ rows: 3 }`) and Java takes positional arguments. No login is needed.
 
-| 메서드 | 파라미터 | 타입 | 필수 | 기본값 | 설명 |
+| Method | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|---|
-| `dormitory_menu` | `location` | 문자열 | 아니오 | `SJ` | 기숙사 위치 코드 |
-| `cafeteria_menu` | `place_id` | 문자열 | 예 | | 학교의 식당 번호. 번호는 호출하는 쪽이 넘기므로 식당이 늘어도 라이브러리 수정이 필요 없음 |
-| `cafeteria_places` | `max_place_id` | 정수 | 아니오 | 라이브러리 기본값 | 식당 번호를 1부터 이 값까지 훑어 식당 목록을 만듦. 번호 범위를 넓힐 때 올림 |
-| `dormitory_notices` | `rows` | 정수 | 아니오 | `10` | 한 번에 받을 공지 수 |
-| | `page` | 정수 | 아니오 | `1` | 공지 쪽 번호 |
-| | `keyword` | 문자열 | 아니오 | 빈 문자열 | 제목 검색어 |
-| | `location` | 문자열 | 아니오 | `SJ` | 기숙사 위치 코드 |
+| `dormitory_menu` | `location` | string | No | `SJ` | Dormitory location code |
+| `cafeteria_menu` | `place_id` | string | Yes | | The school's cafeteria number. The caller passes it, so new cafeterias need no library change |
+| `cafeteria_places` | `max_place_id` | integer | No | library default | Scans cafeteria numbers from 1 up to this value to build the list. Raise it to widen the range |
+| `dormitory_notices` | `rows` | integer | No | `10` | Notices per request |
+| | `page` | integer | No | `1` | Page number |
+| | `keyword` | string | No | empty string | Title search text |
+| | `location` | string | No | `SJ` | Dormitory location code |
 
-### 응답 데이터 구조
+### Response data structure
 
-예시 코드가 메시지로 만드는 원본 데이터입니다. 필드 이름은 Python `snake_case`이고, Node.js는 `camelCase`(`meal_name` → `mealName`), Java는 getter(`getMealName()`)입니다. 값은 형태를 보여 주기 위한 예시입니다.
+The raw data the example turns into messages. Field names are Python `snake_case`; Node.js uses `camelCase` (`meal_name` -> `mealName`) and Java uses getters (`getMealName()`). Values only show the shape.
 
-**`dormitory_menu()`**: 하루 한 건, 최대 7일치 목록
+**`dormitory_menu()`**: one entry per day, up to 7 days
 
 ```json
 [
@@ -549,13 +549,13 @@ class AcademicCalendarWidget {
 ]
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `date` | 날짜 (`yyyy-MM-dd`) |
-| `breakfast` / `lunch` / `dinner` | 조식 / 중식 / 석식. 학교 원문이라 반찬이 한 문자열에 이어져 있음 |
-| `alternative` | 대체 메뉴 (없으면 빈 문자열) |
+| `date` | Date (`yyyy-MM-dd`) |
+| `breakfast` / `lunch` / `dinner` | Meals. The school's own text, so several dishes sit in one string |
+| `alternative` | Alternative meal (empty string if none) |
 
-**`cafeteria_menu(place_id)`**: 메뉴 한 줄이 한 건. 식당에 따라 날짜가 있는 주간 메뉴이거나 날짜가 빈 상시 메뉴
+**`cafeteria_menu(place_id)`**: one menu line per entry. Depending on the cafeteria, a dated weekly menu or an undated standing menu
 
 ```json
 [
@@ -586,16 +586,16 @@ class AcademicCalendarWidget {
 ]
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `place_id` / `place_name` | 식당 번호 / 이름 |
-| `building_name` / `location` | 건물 / 층 |
-| `date` / `day` | 날짜 / 요일. 상시 메뉴 식당은 빈 문자열 |
-| `meal_name` | 식사 구분 (중식, 석식 등). 상시 메뉴는 빈 문자열 |
-| `menu_name` | 메뉴 (여러 개는 ` · `로 이어짐) |
-| `price` | 가격 (원, 문자열) |
+| `place_id` / `place_name` | Cafeteria number / name |
+| `building_name` / `location` | Building / floor |
+| `date` / `day` | Date / weekday. Empty string for standing-menu cafeterias |
+| `meal_name` | Meal (lunch, dinner, ...). Empty string for standing menus |
+| `menu_name` | Menu (several dishes joined with ` · `) |
+| `price` | Price (KRW, as a string) |
 
-**`dormitory_notices(rows=3)`**: 공지 목록. 고정 공지(`pinned`)와 일반 공지(`items`)가 나뉘어 있음
+**`dormitory_notices(rows=3)`**: notices, split into pinned (`pinned`) and regular (`items`)
 
 ```json
 {
@@ -613,25 +613,25 @@ class AcademicCalendarWidget {
 }
 ```
 
-| 필드 | 의미 |
+| Field | Meaning |
 |---|---|
-| `total` | 전체 공지 수 (정수) |
-| `pinned` / `items` | 고정 공지 / 일반 공지 목록. 항목 모양은 같음 |
-| `id` / `title` / `date` | 공지 번호 / 제목 / 등록일 |
-| `views` / `file_name` | 조회수 (정수) / 첨부 파일 이름 (없으면 빈 문자열) |
+| `total` | Total number of notices (integer) |
+| `pinned` / `items` | Pinned / regular notice lists. Entries have the same shape |
+| `id` / `title` / `date` | Notice number / title / posted date |
+| `views` / `file_name` | View count (integer) / attachment file name (empty string if none) |
 
-전체 필드는 [기숙사](https://cassiiopeia.github.io/pro-sejongpeia/data/dormitory/#응답-데이터-구조)와 [학식](https://cassiiopeia.github.io/pro-sejongpeia/data/cafeteria/#응답-데이터-구조)을 보세요.
+All fields: [Dormitory](https://cassiiopeia.github.io/pro-sejongpeia/en/data/dormitory/#response-data-structure) and [Cafeterias](https://cassiiopeia.github.io/pro-sejongpeia/en/data/cafeteria/#response-data-structure).
 
-**실패 시**: 학교 서버가 실패하면 예외 없이 마지막 캐시 또는 빈 목록(`dormitory_notices`는 `total`이 `0`인 빈 결과)을 돌려줍니다. 빈 목록은 「데이터 없음」과 구분되지 않으니 화면에 안내를 두세요.
+**On failure**: when the school server fails you get the last cached value or an empty list (an empty result with `total` `0` for `dormitory_notices`), without an exception. An empty list looks the same as "no data", so show a hint.
 
-### 알아둘 점
+### Good to know
 
-- 식당 번호는 학교 값입니다. 번호는 바뀔 수 있고, 어느 식당인지는 결과의 `place_name`으로 알 수 있습니다. 빈 목록은 번호가 틀렸을 때와 그날 메뉴가 없을 때 모두 나옵니다.
-- 식당에 따라 일주일치가 날짜와 함께 오거나, 날짜 없는 상시 메뉴가 옵니다. 예시는 둘 다 처리합니다.
-- 기숙사 식단은 7일치이며 `dormitory_menu(location="SJ")`입니다.
-- 학교 서버에 부담을 주지 않도록 봇은 하루 몇 번만 갱신해도 충분합니다 (라이브러리 캐시가 이미 24시간).
+- Cafeteria numbers are the school's values. Numbers can change, and `place_name` in the result tells which cafeteria it is. An empty list appears both for a wrong number and for a day without a menu.
+- Depending on the cafeteria, you get a week of dated menus or an undated standing menu. The examples handle both.
+- The dormitory menu covers 7 days: `dormitory_menu(location="SJ")`.
+- To go easy on the school servers, refreshing a few times a day is enough (the library cache is already 24 hours).
 
-### 예시 코드
+### Example code
 
 **Python**
 
@@ -756,6 +756,6 @@ class CampusInfoBot {
 }
 ```
 
-## 이 문서의 코드를 고치려면
+## Changing the code in this document
 
-세 언어 예시는 같은 동작을 하도록 맞췄습니다. 라이브러리 메서드가 바뀌면 이 문서의 예시도 함께 고치고 다시 실행해 보세요 (새 정보 출처 추가 절차는 [CONTRIBUTING](../CONTRIBUTING.ko.md#새-정보-출처-추가하기)).
+The three languages are written to behave the same. When a library method changes, update the examples here and run them again (the procedure for adding a source is in [CONTRIBUTING](../CONTRIBUTING.md#adding-a-new-information-source)).
