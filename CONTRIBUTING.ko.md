@@ -105,7 +105,7 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
 - 커뮤니티 문서(`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`)와 `docs/` 문서는 `X.md` 가 영어, `X.ko.md` 가 한국어입니다. 새 언어는 `X.<언어코드>.md` 로 추가합니다.
 - 문서 맨 위 언어 전환 줄에 같은 문서의 모든 언어를 링크합니다 (예: `[English](CONTRIBUTING.md) | 한국어`).
 - 문서를 고치면 번역도 같은 PR에서 고칩니다. 번역을 못 하면 PR 설명에 적어 주세요.
-- `README.md`의 `## 최신 버전 :` 줄은 릴리스 워크플로우가 갱신하므로 직접 고치지 않습니다.
+- `README.md`의 `## Latest version :` 줄은 릴리스 워크플로우가 갱신하므로 직접 고치지 않습니다.
 - 확인: `python3 scripts/check-docs.py` (깨진 상대 링크, 언어 전환 링크 누락). PR에서도 `PROJECT-SEJONG-DOCS-CHECK`가 실행됩니다. 사용자용 문서(README, 사이트)에는 확인 날짜나 프로젝트 버전 같은 고정값을 적지 않으며 `python3 scripts/check-fixed-values.py`가 코드 블록 밖의 날짜·버전을 막습니다.
 
 ## 새 정보 출처 추가하기
