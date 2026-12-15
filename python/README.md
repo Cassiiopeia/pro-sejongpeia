@@ -99,6 +99,12 @@ courses = public_data.curriculum_courses(lectures[0].department_code, lectures[0
 
 - **학교 값을 그대로** 돌려주고, 쓰지 않은 학교 필드는 `extra`에 담깁니다. 코드표를 박아 두지 않아 학과가 바뀌어도 코드를 고칠 필요가 없습니다.
 - **한 곳이 실패해도 나머지는 그대로**: 실패하면 마지막 캐시 값이나 빈 목록을 돌려주고 예외를 던지지 않습니다 (잘못된 입력값만 예외). 결과는 메모리에 24시간 캐시합니다.
+- **설정** ([문서](https://cassiiopeia.github.io/pro-sejongpeia/data/overview/)): `SejongPublicData(timeout_seconds=10, cache_ttl_seconds=86400, failure_cache_seconds=60, cache_max_entries=500, ssl_verification=True)`
+  - `timeout_seconds` (기본 `10`): 요청 제한 시간(초)
+  - `cache_ttl_seconds` (기본 `86400`): 캐시 유지 시간(초)
+  - `failure_cache_seconds` (기본 `60`): 실패 기억 시간(초)
+  - `cache_max_entries` (기본 `500`): 최대 캐시 항목 수
+  - `ssl_verification` (기본 `True`): 인증서 검증 여부
 - 계약과 필드 대응: [spec/PUBLIC_DATA.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/spec/PUBLIC_DATA.md)
 
 ## 대신 해결해 주는 것
