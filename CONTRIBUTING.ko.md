@@ -12,6 +12,7 @@
 
 ## 이슈 먼저
 
+- `good first issue`나 `help wanted` 이슈를 맡으려면 댓글에 `/assign`만 한 줄로 적어 주세요. 봇이 담당자로 지정하고(`/unassign`으로 반납), 같은 이슈를 두 사람이 고치지 않게 됩니다. 7일 안에 연결된 PR이 없으면 이슈는 다시 풀립니다.
 - 버그: 에러 코드(`SejongAuthException.getErrorCode()`)와 사용한 메서드를 적어 주세요. 학번·비밀번호·개인정보는 절대 올리지 마세요.
 - 포털이 바뀌어 인증이 깨졌다면 [데모](https://cassiiopeia.github.io/pro-sejongpeia/#demo)로 먼저 재현 여부를 확인해 주세요.
 - 큰 변경은 PR 전에 이슈로 방향을 맞춥니다.
