@@ -68,6 +68,24 @@ cd node; npm ci; npm test; cd ..
 
 If PowerShell blocks the activation script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. The repository scripts in `scripts/` that end in `.sh` need Git Bash. If a Python script fails on an encoding error, set `$env:PYTHONUTF8 = "1"`. Linux is covered by CI; the Windows steps have not been verified on a real machine yet.
 
+## Tests and checks
+
+Run the tests for each area you touched, plus the repository checks:
+
+```bash
+cd python && PYTHONPATH=src python3 -m pytest -q
+cd node && npm ci && npm run build && npm test
+./gradlew :sejongpeia:test :sejongpeia:javadoc --offline
+cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node scripts/check-links.mjs
+```
+
+Docs and contract check scripts (also run by `PROJECT-SEJONG-DOCS-CHECK`):
+
+- `python3 scripts/check-docs.py` — broken relative links and missing language-switch links in `*.md`
+- `python3 scripts/check-api-index.py` — `spec/api-index.json` agreement with Java, Python, and Node implementations
+- `python3 scripts/check-fixed-values.py` — no fixed dates or project versions in README and site docs outside code blocks
+- `python3 scripts/test_release_workflows.py` — release dispatch option and no stored secrets in the release PR workflow
+
 ## Tests against the real portal
 
 Live tests log in to the real Sejong portal, so they only run when you provide an account.

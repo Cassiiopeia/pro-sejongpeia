@@ -68,6 +68,24 @@ cd node; npm ci; npm test; cd ..
 
 PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Process RemoteSigned` 를 먼저 실행합니다. `scripts/` 의 `.sh` 는 Git Bash 가 필요합니다. Python 스크립트가 인코딩 오류로 실패하면 `$env:PYTHONUTF8 = "1"` 을 설정합니다. Linux 는 CI 가 확인하고, Windows 절차는 실제 장비에서 아직 확인하지 않았습니다.
 
+## 테스트와 점검
+
+수정한 영역의 테스트와 저장소 점검 스크립트를 실행합니다.
+
+```bash
+cd python && PYTHONPATH=src python3 -m pytest -q
+cd node && npm ci && npm run build && npm test
+./gradlew :sejongpeia:test :sejongpeia:javadoc --offline
+cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node scripts/check-links.mjs
+```
+
+문서 및 계약 점검 스크립트(`PROJECT-SEJONG-DOCS-CHECK`에서도 실행됨):
+
+- `python3 scripts/check-docs.py` — `*.md` 파일의 깨진 상대 링크와 언어 전환 링크 누락 검사
+- `python3 scripts/check-api-index.py` — `spec/api-index.json`과 Java·Python·Node 구현 일치 여부 검사
+- `python3 scripts/check-fixed-values.py` — README와 사이트 문서 코드 블록 밖의 고정 날짜·프로젝트 버전 금지 검사
+- `python3 scripts/test_release_workflows.py` — 릴리스 워크플로우 디스패치 옵션 및 시크릿 미저장 검사
+
 ## 실제 포털 연동 테스트
 
 실제 세종대 포털에 로그인하므로 계정을 넣었을 때만 실행됩니다.
