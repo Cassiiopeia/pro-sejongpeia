@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-16T12:49:00Z",
-    "currentVersion": "1.2.106",
+    "lastUpdated": "2026-12-16T14:25:00Z",
+    "currentVersion": "1.2.107",
     "projectType": "spring",
-    "totalReleases": 34,
+    "totalReleases": 35,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,27 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.107",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-16",
+      "pr_number": 230,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **버그 수정**\n  * 로그인 검사가 생략되면 성공으로 표시하지 않고 릴리스에 검사 상태를 표시합니다.",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "로그인 검사가 생략되면 성공으로 표시하지 않고 릴리스에 검사 상태를 표시합니다."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.106",
       "project_type": "spring",
