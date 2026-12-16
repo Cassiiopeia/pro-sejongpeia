@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-15T10:55:10Z",
-    "currentVersion": "1.2.104",
+    "lastUpdated": "2026-12-16T12:49:00Z",
+    "currentVersion": "1.2.106",
     "projectType": "spring",
-    "totalReleases": 33,
+    "totalReleases": 34,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,33 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.106",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-16",
+      "pr_number": 228,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **Bug fixes**\n  * Node: an empty dormitory notice response keeps the last cached notices instead of replacing them with an empty list\n\n* **Other**\n  * npm publishing uses the trusted publisher only",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "Node: an empty dormitory notice response keeps the last cached notices instead of replacing them with an empty list"
+          ]
+        },
+        "other": {
+          "title": "Other",
+          "items": [
+            "npm publishing uses the trusted publisher only"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.104",
       "project_type": "spring",

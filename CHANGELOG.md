@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 1.2.104  
-**Last updated:** 2026-12-15T10:55:10Z  
+**Current version:** 1.2.106  
+**Last updated:** 2026-12-16T12:49:00Z  
+
+---
+
+## [1.2.106] - 2026-12-16
+
+**PR:** #228  
+
+**Bug fixes**
+- Node: an empty dormitory notice response keeps the last cached notices instead of replacing them with an empty list
+
+**Other**
+- npm publishing uses the trusted publisher only
 
 ---
 
