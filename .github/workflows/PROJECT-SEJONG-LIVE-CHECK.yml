@@ -32,6 +32,8 @@ jobs:
     if: github.repository == 'Cassiiopeia/pro-sejongpeia'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      should_login: ${{ steps.gate.outputs.should_run }}
     steps:
       - name: Decide whether to run
         id: gate
@@ -98,6 +100,20 @@ jobs:
               '- While this issue is open, scheduled runs skip the login to avoid locking the account. After fixing the cause, verify with a manual run and close this issue',
             ].join('\n');
             await github.rest.issues.create({ ...context.repo, title: process.env.LIVE_CHECK_ISSUE_TITLE, body, labels: ['작업전'] });
+
+  # 로그인을 건너뛴 실행은 초록으로 두지 않음 (릴리스 워크플로우와는 무관)
+  live-login-not-checked:
+    name: live login not checked
+    needs: live-check
+    if: needs.live-check.outputs.should_login == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          MESSAGE="The live portal login was skipped, so it is not checked. Run this workflow by hand, then close the open live check issue."
+          echo "::error title=live login not checked::$MESSAGE"
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
   # 계정 없이 도는 형태 점검: 로그인이 없으므로 계정 잠금 위험이 없고, 로그인 점검의 실패 이슈와 무관하게 매일 실행
   reference-data-check:
