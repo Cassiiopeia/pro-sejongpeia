@@ -43,8 +43,9 @@ export class DormitorySource {
     const form = pairsOf(DORMITORY_NOTICE_FORM_KEYS, String(page), String(rows), location, DORMITORY_NOTICE_BOARD_ID, DORMITORY_NOTICE_SEARCH_TYPE, keyword);
     return this.fetcher.fetchCached('dormitoryNotices', [page, rows, keyword, location], () => ({ total: 0, pinned: [], items: [] }),
       () => this.fetcher.requestJson('POST', DORMITORY_NOTICE_URL, { form }), (body) => {
-        // root 만 필수, 나머지가 없으면 결과 없음
-        const block = rowsOf(body, 'root')[0] ?? {};
+        // root 첫 행 필수 (비면 실패 > 캐시 유지), 나머지가 없으면 결과 없음
+        const block = rowsOf(body, 'root')[0];
+        if (!block) throw new Error('empty root');
         return {
           total: toCount(asRowsOrEmpty(block.totalCount)[0]?.cnt),
           pinned: asRowsOrEmpty(block.topList).map(toNotice),
