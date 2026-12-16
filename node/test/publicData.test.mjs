@@ -253,6 +253,15 @@ test('dormitory notices without list parts mean no results', async () => {
   assert.deepEqual(await rows.publicData.dormitoryNotices(), { total: 0, pinned: [], items: [{ id: '3', title: '', date: '', views: 0, fileName: '' }] });
 });
 
+test('dormitory notices: an empty root keeps the cached notices', async () => {
+  let answer = { root: [{ list: [{ seq: 3 }], totalCount: [{ cnt: 1 }] }] };
+  const { publicData, clock } = createPublicData({ outcome: () => ({ status: 200, body: JSON.stringify(answer) }) });
+  assert.equal((await publicData.dormitoryNotices()).total, 1);
+  answer = { root: [] };
+  clock.now += 2 * 24 * 60 * 60 * 1000;
+  assert.equal((await publicData.dormitoryNotices()).total, 1);
+});
+
 test('extra converts scalars to text and non-scalars to compact JSON', async () => {
   const { publicData } = createPublicData({ outcome: okBody({ dl_code_orgn: [{ COM_CD: 1, CD_NM: 'n', A: 5, B: true, C: { x: 1, y: [2] }, D: [1, 2] }] }) });
   assert.deepEqual((await publicData.organizationCategories())[0].extra, { A: '5', B: 'true', C: '{"x":1,"y":[2]}', D: '[1,2]' });
