@@ -108,7 +108,7 @@ Live tests log in to the real Sejong portal, so they only run when you provide a
   SEJONG_TEST_STUDENT_ID=... SEJONG_TEST_PASSWORD=... scripts/verify-live.sh
   ```
 
-- Correct password only (no wrong-password attempts): `scripts/live-check.sh`. The `PROJECT-SEJONG-LIVE-CHECK` workflow runs it daily and opens an issue when it fails.
+- Correct password only (no wrong-password attempts): `scripts/live-check.sh`. The `PROJECT-SEJONG-LIVE-CHECK` workflow runs it daily and opens an issue when it fails. A run that skips the login fails the `live login not checked` job, and each GitHub release says whether the login was checked.
 
 > Several wrong passwords in a row can lock the portal account. If a run fails, find the cause before running it again.
 

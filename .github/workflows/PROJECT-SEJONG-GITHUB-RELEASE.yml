@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -30,6 +31,11 @@ jobs:
             found { print }
           ' CHANGELOG.md > release-notes.md
           if [ ! -s release-notes.md ]; then echo "[github release] CHANGELOG section missing for $VERSION"; exit 1; fi
+
+          # 실제 포털 로그인 점검 여부를 릴리스 본문과 실행 요약에 표시 (릴리스는 막지 않음)
+          LIVE_LOGIN_STATUS=$(bash .github/scripts/live_login_status.sh)
+          printf '\n%s\n' "$LIVE_LOGIN_STATUS" >> release-notes.md
+          echo "$LIVE_LOGIN_STATUS" >> "$GITHUB_STEP_SUMMARY"
 
           # 태그는 버전 워크플로우가 main 에 만든 것을 사용, 없으면 현재 커밋에 생성
           gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --latest --target "$GITHUB_SHA"
