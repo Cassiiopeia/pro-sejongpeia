@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 1.2.107  
-**Last updated:** 2026-12-16T14:25:00Z  
+**Current version:** 1.2.109  
+**Last updated:** 2026-12-17T09:19:00Z  
+
+---
+
+## [1.2.109] - 2026-12-17
+
+**PR:** #233  
+
+**Bug fixes**
+- cafeteria_places: an empty first row is skipped in Java, Python and Node, so the place is still read (contributed by @Sri-Nitya)
+
+**Documentation**
+- The empty row rule is stated in its own sentence
 
 ---
 

@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-16T14:25:00Z",
-    "currentVersion": "1.2.107",
+    "lastUpdated": "2026-12-17T09:19:00Z",
+    "currentVersion": "1.2.109",
     "projectType": "spring",
-    "totalReleases": 35,
+    "totalReleases": 36,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,33 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.109",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-17",
+      "pr_number": 233,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release notes\n\n* **Bug fixes**\n  * cafeteria_places: an empty first row is skipped in Java, Python and Node, so the place is still read (contributed by @Sri-Nitya)\n\n* **Documentation**\n  * The empty row rule is stated in its own sentence",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug fixes",
+          "items": [
+            "cafeteria_places: an empty first row is skipped in Java, Python and Node, so the place is still read (contributed by @Sri-Nitya)"
+          ]
+        },
+        "documentation": {
+          "title": "Documentation",
+          "items": [
+            "The empty row rule is stated in its own sentence"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.107",
       "project_type": "spring",
