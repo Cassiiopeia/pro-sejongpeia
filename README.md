@@ -241,7 +241,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md).
 If this library saved you time, a GitHub Star helps other Sejong developers find it.
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## Latest version : v1.2.107
+## Latest version : v1.2.109
 
 [Changelog](CHANGELOG.md) · [Releases](https://github.com/Cassiiopeia/pro-sejongpeia/releases)
 
