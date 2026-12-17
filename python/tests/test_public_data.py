@@ -321,6 +321,7 @@ def test_cafeteria_places_one_failed_request_fails_the_whole_list_and_keeps_stal
     fresh_client = SejongPublicData(_session_factory=lambda: session)
     assert fresh_client.cafeteria_places() == []
 
+
 def test_cafeteria_places_skip_empty_first_row():
     session = CafeteriaPlaceSession({
         "1": [
