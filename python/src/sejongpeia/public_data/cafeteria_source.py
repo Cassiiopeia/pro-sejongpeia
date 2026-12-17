@@ -30,7 +30,7 @@ def _to_cafeteria_places(bodies_by_place_id: Dict[str, Any]) -> List[CafeteriaPl
     """번호별 메뉴 응답 > 식당 목록 (메뉴가 있는 번호만, 첫 행의 식당 정보, 같은 식당 번호는 한 번만)"""
     places: Dict[str, CafeteriaPlace] = {}
     for requested_place_id, body in bodies_by_place_id.items():
-        first_row = next((row for row in rows_of(body, "items") if isinstance(row, dict)), None)
+        first_row = next((row for row in rows_of(body, "items") if isinstance(row, dict) and len(row) > 0), None)
         if first_row is None:
             continue
         place_id, name, building_name, location = fields_of(first_row, "placeId", "placeName", "buildingName", "location")

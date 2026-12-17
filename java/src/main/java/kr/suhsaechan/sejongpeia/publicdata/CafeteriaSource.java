@@ -89,7 +89,7 @@ final class CafeteriaSource {
 
   private static JsonNode firstObjectRow(JsonNode rows) {
     for (JsonNode row : rows) {
-      if (row.isObject()) {
+      if (row.isObject() && !row.isEmpty()) {
         return row;
       }
     }
