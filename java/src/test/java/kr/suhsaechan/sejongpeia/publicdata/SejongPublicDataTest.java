@@ -246,6 +246,21 @@ class SejongPublicDataTest {
   }
 
   @Test
+  void cafeteria_places_skips_empty_first_row() {
+    caller.bodyProvider = request -> {
+      if (request.getUrl().endsWith("&placeId=1")) {
+        return cafeteriaBody("{}", cafeteriaRow(7, "X", ""));
+      }
+      return "{\"items\":[]}";
+    };
+    List<CafeteriaPlace> places = publicData.cafeteriaPlaces();
+
+    assertEquals(1, places.size());
+    assertEquals("7", places.get(0).getPlaceId());
+    assertEquals("X", places.get(0).getPlaceName());
+  }
+
+  @Test
   void cafeteria_places_max_place_id_sets_range_and_rejects_out_of_range() {
     caller.bodyProvider = request -> request.getUrl().endsWith("&placeId=14") ? cafeteriaBody(cafeteriaRow(14, "열넷째", "")) : "{\"items\":[]}";
     assertEquals(List.of("14"), publicData.cafeteriaPlaces(14).stream().map(CafeteriaPlace::getPlaceId).toList());
