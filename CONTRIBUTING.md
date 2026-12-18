@@ -12,6 +12,7 @@ If you work with a coding agent (Claude Code, Cursor, Codex and so on), have it 
 
 ## Start with an issue
 
+- To work on a `good first issue` or `help wanted` issue, comment `/assign` on its own line and a bot assigns it to you (`/unassign` gives it back), so two people do not fix the same thing. If no pull request is linked within 7 days, the issue is free again.
 - Bugs: include the error code (`SejongAuthException.getErrorCode()`) and the method you called. Never post student IDs, passwords or other personal data.
 - If authentication broke because the portal changed, first check whether the [live demo](https://cassiiopeia.github.io/pro-sejongpeia/#demo) reproduces it.
 - For larger changes, agree on the direction in an issue before opening a PR.
@@ -67,6 +68,24 @@ cd node; npm ci; npm test; cd ..
 
 If PowerShell blocks the activation script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. The repository scripts in `scripts/` that end in `.sh` need Git Bash. If a Python script fails on an encoding error, set `$env:PYTHONUTF8 = "1"`. Linux is covered by CI; the Windows steps have not been verified on a real machine yet.
 
+## Tests and checks
+
+Run the tests for each area you touched, plus the repository checks:
+
+```bash
+cd python && PYTHONPATH=src python3 -m pytest -q
+cd node && npm ci && npm run build && npm test
+./gradlew :sejongpeia:test :sejongpeia:javadoc --offline
+cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node scripts/check-links.mjs
+```
+
+Docs and contract check scripts (also run by `PROJECT-SEJONG-DOCS-CHECK`):
+
+- `python3 scripts/check-docs.py` — broken relative links and missing language-switch links in `*.md`
+- `python3 scripts/check-api-index.py` — `spec/api-index.json` agreement with Java, Python, and Node implementations
+- `python3 scripts/check-fixed-values.py` — no fixed dates or project versions in README and site docs outside code blocks
+- `python3 scripts/test_release_workflows.py` — release dispatch option and no stored secrets in the release PR workflow
+
 ## Tests against the real portal
 
 Live tests log in to the real Sejong portal, so they only run when you provide an account.
@@ -89,7 +108,7 @@ Live tests log in to the real Sejong portal, so they only run when you provide a
   SEJONG_TEST_STUDENT_ID=... SEJONG_TEST_PASSWORD=... scripts/verify-live.sh
   ```
 
-- Correct password only (no wrong-password attempts): `scripts/live-check.sh`. The `PROJECT-SEJONG-LIVE-CHECK` workflow runs it daily and opens an issue when it fails.
+- Correct password only (no wrong-password attempts): `scripts/live-check.sh`. The `PROJECT-SEJONG-LIVE-CHECK` workflow runs it daily and opens an issue when it fails. A run that skips the login fails the `live login not checked` job, and each GitHub release says whether the login was checked.
 
 > Several wrong passwords in a row can lock the portal account. If a run fails, find the cause before running it again.
 
@@ -101,10 +120,10 @@ Live tests log in to the real Sejong portal, so they only run when you provide a
 
 ## Documentation languages
 
-- The community documents (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`) are English in `X.md` with Korean in `X.ko.md`. The documents under `docs/` are Korean in `X.md` with English in `X.en.md`. Add a new language as `X.<language code>.md`.
+- The community documents (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`) and the documents under `docs/` are English in `X.md` with Korean in `X.ko.md`. Add a new language as `X.<language code>.md`.
 - The language line at the top of each document links every language of that document (for example `English | [한국어](CONTRIBUTING.ko.md)`).
 - When you change a document, update its translations in the same PR. If you cannot, say so in the PR description.
-- The `## 최신 버전 :` line in `README.md` is updated by the release workflow; do not edit it by hand.
+- The `## Latest version :` line in `README.md` is updated by the release workflow; do not edit it by hand.
 - Check with `python3 scripts/check-docs.py` (broken relative links, missing language links). `PROJECT-SEJONG-DOCS-CHECK` also runs on pull requests. User-facing docs (README, site) carry no fixed values such as verification dates or project versions; `python3 scripts/check-fixed-values.py` rejects dates and versions outside code blocks.
 
 ## Adding a new information source
@@ -140,7 +159,7 @@ Tests enforce the dependency rule, which has three layers: common (`common`) imp
 
 - Method names are `snake_case` in Python and `camelCase` in Node and Java. School fields you do not map go into `extra`.
 - Login-required sources are not covered by this procedure. Sources cannot import each other, so how a login session would be shared needs a design; agree on the direction in an issue first.
-- When you add or change a public method or result field, check that the "Public API" list in the [API stability policy](docs/API_STABILITY.en.md) and the [integration examples](docs/INTEGRATION_EXAMPLES.en.md) are still correct.
+- When you add or change a public method or result field, check that the "Public API" list in the [API stability policy](docs/API_STABILITY.md) and the [integration examples](docs/INTEGRATION_EXAMPLES.md) are still correct.
 
 ## When you add a feature
 

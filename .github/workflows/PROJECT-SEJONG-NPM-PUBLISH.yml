@@ -1,4 +1,4 @@
-# Node 패키지 npm 배포 (deploy 브랜치 push = 릴리스, Trusted Publishing(OIDC) 우선, NPM_TOKEN 은 대체 수단)
+# Node 패키지 npm 배포 (deploy 브랜치 push = 릴리스, Trusted Publishing(OIDC) 전용, 토큰 없음)
 # npm 설정: 패키지 Settings > Trusted Publisher > GitHub Actions, repo Cassiiopeia/pro-sejongpeia, workflow PROJECT-SEJONG-NPM-PUBLISH.yml
 name: PROJECT-SEJONG-NPM-PUBLISH
 
@@ -45,6 +45,4 @@ jobs:
       - name: Publish to npm
         if: steps.check.outputs.exists != 'true'
         working-directory: node
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public

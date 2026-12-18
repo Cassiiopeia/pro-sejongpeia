@@ -1,7 +1,66 @@
 # Changelog
 
-**현재 버전:** 1.2.89  
-**마지막 업데이트:** 2026-12-13T16:00:17Z  
+**Current version:** 1.2.109  
+**Last updated:** 2026-12-17T09:19:00Z  
+
+---
+
+## [1.2.109] - 2026-12-17
+
+**PR:** #233  
+
+**Bug fixes**
+- cafeteria_places: an empty first row is skipped in Java, Python and Node, so the place is still read (contributed by @Sri-Nitya)
+
+**Documentation**
+- The empty row rule is stated in its own sentence
+
+---
+
+## [1.2.107] - 2026-12-16
+
+**PR:** #230  
+
+**버그 수정**
+- 로그인 검사가 생략되면 성공으로 표시하지 않고 릴리스에 검사 상태를 표시합니다.
+
+---
+
+## [1.2.106] - 2026-12-16
+
+**PR:** #228  
+
+**Bug fixes**
+- Node: an empty dormitory notice response keeps the last cached notices instead of replacing them with an empty list
+
+**Other**
+- npm publishing uses the trusted publisher only
+
+---
+
+## [1.2.104] - 2026-12-15
+
+**PR:** #223  
+
+**Bug fixes**
+- Node: calling a public data method without arguments now names the missing query input instead of throwing a raw TypeError
+- Python: the top-level `fetch_sis_business_periods` has type hints
+- Publishing to Nexus no longer fails once while resolving a Gradle plugin
+- The generated `CHANGELOG.md` header is written in English
+- Dependabot no longer raises `@types/node` above the minimum Node line
+
+**Improvements**
+- Spring Boot 4.1.3 and Gradle 9.9.4
+- The PyPI package lists the supported Python versions (3.9, 3.12, 3.13) and is marked as typed
+- The docs under `docs/` are English by default, with Korean in `.ko.md` files
+- An `.editorconfig` that matches the existing code style
+
+**Documentation**
+- A Tests and checks section in CONTRIBUTING, and SejongPublicData settings in the Python and Node READMEs
+
+**Other**
+- Contributors can claim an issue by commenting `/assign`
+- The leftover TODO test is replaced by a clearly named one
 
 ---
 

@@ -108,7 +108,7 @@ flowchart LR
 ```
 <!-- diagram:choose:end -->
 
-[Verify students](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/student-verification/) · [Department and lecture search](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/department-lecture-search/) · [Academic calendar widget](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/academic-calendar/) · [Dormitory and cafeteria bot](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/dormitory-cafeteria-bot/) · [School data reference](https://cassiiopeia.github.io/pro-sejongpeia/en/data/overview/). Every example comes in all three languages ([Integration examples](docs/INTEGRATION_EXAMPLES.en.md)).
+[Verify students](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/student-verification/) · [Department and lecture search](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/department-lecture-search/) · [Academic calendar widget](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/academic-calendar/) · [Dormitory and cafeteria bot](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/dormitory-cafeteria-bot/) · [School data reference](https://cassiiopeia.github.io/pro-sejongpeia/en/data/overview/). Every example comes in all three languages ([Integration examples](docs/INTEGRATION_EXAMPLES.md)).
 
 ## Try it right now
 
@@ -201,7 +201,7 @@ Every promise has proof you can check in the code or the tests.
 > If any of these applies, read this before adopting the library.
 
 - **You need an API the school guarantees.** It follows the unofficial addresses the school's web pages use, not a documented API. When the school changes them it can stop working; it is checked daily and fixed through an issue, but no fix date is promised.
-- **You need backward compatibility.** Breaking changes can happen even within the same `1.x`, so pin the version ([API stability](docs/API_STABILITY.en.md)).
+- **You need backward compatibility.** Breaking changes can happen even within the same `1.x`, so pin the version ([API stability](docs/API_STABILITY.md)).
 - **You want to call it from a browser or an app.** The password would be exposed to third-party code, so call it from a server only.
 - **You need live values.** Public data is cached for 24 hours by default. When the school fails it returns the last value or an empty list instead of throwing, so an empty list cannot tell "no data" from "a problem on the school side".
 - **You want the school's values processed for you.** They are the school's own strings, with no code table or name mapping.
@@ -217,9 +217,9 @@ The details live on the documentation site and are not repeated here.
 | Install to first call, Spring setup | [Quick start](https://cassiiopeia.github.io/pro-sejongpeia/en/start/quickstart/) |
 | Authentication methods, result fields, error codes, settings | [Authentication reference](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/methods/) ([result fields](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/result-fields/), [error codes](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/error-codes/), [settings](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/configuration/)) |
 | Request and response shape per method | [School data reference](https://cassiiopeia.github.io/pro-sejongpeia/en/data/overview/) |
-| How the portal blocks you and how it was solved | [Understand](https://cassiiopeia.github.io/pro-sejongpeia/en/understand/legacy-tls/) ([SSO flow](https://cassiiopeia.github.io/pro-sejongpeia/en/understand/sso-flow/)), login flows: [DHC](docs/DHC_LOGIN_FLOW.en.md), [SIS](docs/SIS_LOGIN_FLOW.en.md) |
+| How the portal blocks you and how it was solved | [Understand](https://cassiiopeia.github.io/pro-sejongpeia/en/understand/legacy-tls/) ([SSO flow](https://cassiiopeia.github.io/pro-sejongpeia/en/understand/sso-flow/)), login flows: [DHC](docs/DHC_LOGIN_FLOW.md), [SIS](docs/SIS_LOGIN_FLOW.md) |
 | Contracts and result schema | [spec/PUBLIC_DATA.md](spec/PUBLIC_DATA.md), [spec/RESULT_SCHEMA.md](spec/RESULT_SCHEMA.md), [spec/PORTAL_FLOW.md](spec/PORTAL_FLOW.md) |
-| Integration examples, API stability | [Integration examples](docs/INTEGRATION_EXAMPLES.en.md), [API stability policy](docs/API_STABILITY.en.md) |
+| Integration examples, API stability | [Integration examples](docs/INTEGRATION_EXAMPLES.md), [API stability policy](docs/API_STABILITY.md) |
 | Using it with coding agents | [Agent guide](https://cassiiopeia.github.io/pro-sejongpeia/en/guides/agents/) ([llms.txt](https://cassiiopeia.github.io/pro-sejongpeia/llms.txt), [api.json](https://cassiiopeia.github.io/pro-sejongpeia/api.json)); agents contributing here read [AGENTS.md](AGENTS.md) |
 
 ## FAQ
@@ -241,7 +241,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md).
 If this library saved you time, a GitHub Star helps other Sejong developers find it.
 
 <!-- AUTO-VERSION-SECTION: DO NOT EDIT MANUALLY -->
-## Latest version : v1.2.89
+## Latest version : v1.2.109
 
 [Changelog](CHANGELOG.md) · [Releases](https://github.com/Cassiiopeia/pro-sejongpeia/releases)
 

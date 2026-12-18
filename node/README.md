@@ -102,6 +102,12 @@ const courses = await publicData.curriculumCourses({ departmentCode: lectures[0]
 
 - **학교 값을 그대로** 돌려주고, 쓰지 않은 학교 필드는 `extra`에 담깁니다. 코드표를 박아 두지 않아 학과가 바뀌어도 코드를 고칠 필요가 없습니다.
 - **한 곳이 실패해도 나머지는 그대로**: 실패하면 마지막 캐시 값이나 빈 목록을 돌려주고 예외를 던지지 않습니다 (잘못된 입력값만 예외). 결과는 메모리에 24시간 캐시합니다.
+- **설정** ([문서](https://cassiiopeia.github.io/pro-sejongpeia/data/overview/)): `new SejongPublicData({ timeoutSeconds: 10, cacheTtlSeconds: 86400, failureCacheSeconds: 60, cacheMaxEntries: 500, sslVerification: true })`
+  - `timeoutSeconds` (기본 `10`): 요청 제한 시간(초)
+  - `cacheTtlSeconds` (기본 `86400`): 캐시 유지 시간(초)
+  - `failureCacheSeconds` (기본 `60`): 실패 기억 시간(초)
+  - `cacheMaxEntries` (기본 `500`): 최대 캐시 항목 수
+  - `sslVerification` (기본 `true`): 인증서 검증 여부
 - 계약과 필드 대응: [spec/PUBLIC_DATA.md](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/spec/PUBLIC_DATA.md)
 
 ## 대신 해결해 주는 것

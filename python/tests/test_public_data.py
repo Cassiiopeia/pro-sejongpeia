@@ -322,6 +322,18 @@ def test_cafeteria_places_one_failed_request_fails_the_whole_list_and_keeps_stal
     assert fresh_client.cafeteria_places() == []
 
 
+def test_cafeteria_places_skip_empty_first_row():
+    session = CafeteriaPlaceSession({
+        "1": [
+            {},
+            cafeteria_row(7, "X")
+        ]
+    })
+    client = SejongPublicData(_session_factory=lambda: session)
+    places = client.cafeteria_places(max_place_id=1)
+    assert [(place.place_id, place.place_name) for place in places] == [("7", "X")]
+
+
 # ---- 실패 격리
 FAILURES = {
     "connection_error": OSError("refused"),

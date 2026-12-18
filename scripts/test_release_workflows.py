@@ -114,6 +114,30 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("github.event.pull_request.head.ref == github.event.repository.default_branch", text)
 
 
+def live_status(step_conclusion):
+    """가짜 gh 로 상태 스크립트를 실행 > 출력 한 줄 (None 이면 조회 실패)"""
+    stub = ('gh() { [ -n "$GH_STEP" ] || return 1; case "$2" in */jobs) echo "$GH_STEP";; '
+            '*) echo "1 2026-01-02";; esac; }; export -f gh; ')
+    environment = dict(os.environ, GH_STEP=step_conclusion or "", GITHUB_REPOSITORY="owner/repo")
+    result = subprocess.run([BASH, "-c", stub + "bash .github/scripts/live_login_status.sh"],
+                            cwd=ROOT, env=environment, capture_output=True, check=True)
+    return result.stdout.decode("utf-8").strip()
+
+
+class LiveLoginVisibilityTest(unittest.TestCase):
+    # 로그인을 건너뛴 점검이 성공으로 보였던 문제 (#155)
+    def test_release_says_whether_the_login_was_checked(self):
+        self.assertEqual(live_status("success"), "Live portal login: checked (2026-01-02)")
+        for step in ("skipped", "failure", None):
+            self.assertIn("NOT checked", live_status(step), repr(step))
+
+    def test_skipped_login_fails_a_named_job(self):
+        text = (WORKFLOWS / "PROJECT-SEJONG-LIVE-CHECK.yml").read_text(encoding="utf-8")
+        self.assertIn("name: live login not checked", text)
+        self.assertIn("needs.live-check.outputs.should_login == 'false'", text)
+        self.assertIn("- name: Live check (three languages)", text)
+
+
 class ChangelogTest(unittest.TestCase):
     def test_generate_md_writes_metadata_in_english(self):
         with tempfile.TemporaryDirectory() as directory:

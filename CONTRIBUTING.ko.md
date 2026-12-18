@@ -12,6 +12,7 @@
 
 ## 이슈 먼저
 
+- `good first issue`나 `help wanted` 이슈를 맡으려면 댓글에 `/assign`만 한 줄로 적어 주세요. 봇이 담당자로 지정하고(`/unassign`으로 반납), 같은 이슈를 두 사람이 고치지 않게 됩니다. 7일 안에 연결된 PR이 없으면 이슈는 다시 풀립니다.
 - 버그: 에러 코드(`SejongAuthException.getErrorCode()`)와 사용한 메서드를 적어 주세요. 학번·비밀번호·개인정보는 절대 올리지 마세요.
 - 포털이 바뀌어 인증이 깨졌다면 [데모](https://cassiiopeia.github.io/pro-sejongpeia/#demo)로 먼저 재현 여부를 확인해 주세요.
 - 큰 변경은 PR 전에 이슈로 방향을 맞춥니다.
@@ -67,6 +68,24 @@ cd node; npm ci; npm test; cd ..
 
 PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Process RemoteSigned` 를 먼저 실행합니다. `scripts/` 의 `.sh` 는 Git Bash 가 필요합니다. Python 스크립트가 인코딩 오류로 실패하면 `$env:PYTHONUTF8 = "1"` 을 설정합니다. Linux 는 CI 가 확인하고, Windows 절차는 실제 장비에서 아직 확인하지 않았습니다.
 
+## 테스트와 점검
+
+수정한 영역의 테스트와 저장소 점검 스크립트를 실행합니다.
+
+```bash
+cd python && PYTHONPATH=src python3 -m pytest -q
+cd node && npm ci && npm run build && npm test
+./gradlew :sejongpeia:test :sejongpeia:javadoc --offline
+cd website && npm ci && node --test scripts/*.test.mjs && npm run build && node scripts/check-links.mjs
+```
+
+문서 및 계약 점검 스크립트(`PROJECT-SEJONG-DOCS-CHECK`에서도 실행됨):
+
+- `python3 scripts/check-docs.py` — `*.md` 파일의 깨진 상대 링크와 언어 전환 링크 누락 검사
+- `python3 scripts/check-api-index.py` — `spec/api-index.json`과 Java·Python·Node 구현 일치 여부 검사
+- `python3 scripts/check-fixed-values.py` — README와 사이트 문서 코드 블록 밖의 고정 날짜·프로젝트 버전 금지 검사
+- `python3 scripts/test_release_workflows.py` — 릴리스 워크플로우 디스패치 옵션 및 시크릿 미저장 검사
+
 ## 실제 포털 연동 테스트
 
 실제 세종대 포털에 로그인하므로 계정을 넣었을 때만 실행됩니다.
@@ -89,7 +108,7 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
   SEJONG_TEST_STUDENT_ID=... SEJONG_TEST_PASSWORD=... scripts/verify-live.sh
   ```
 
-- 맞는 비밀번호로만 점검 (틀린 비밀번호 시도 없음): `scripts/live-check.sh`. `PROJECT-SEJONG-LIVE-CHECK` 워크플로우가 매일 실행하고, 실패하면 이슈를 엽니다.
+- 맞는 비밀번호로만 점검 (틀린 비밀번호 시도 없음): `scripts/live-check.sh`. `PROJECT-SEJONG-LIVE-CHECK` 워크플로우가 매일 실행하고, 실패하면 이슈를 엽니다. 로그인을 건너뛴 실행은 `live login not checked` 작업이 실패하고, GitHub 릴리스마다 로그인 점검 여부를 적습니다.
 
 > 비밀번호를 여러 번 틀리면 포털 계정이 잠길 수 있습니다. 실패하면 반복 실행하지 말고 원인을 먼저 확인하세요.
 
@@ -101,10 +120,10 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
 
 ## 문서 언어
 
-- 커뮤니티 문서(`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`)는 `X.md` 가 영어, `X.ko.md` 가 한국어입니다. `docs/` 문서는 `X.md` 가 한국어, `X.en.md` 가 영어입니다. 새 언어는 `X.<언어코드>.md` 로 추가합니다.
+- 커뮤니티 문서(`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`)와 `docs/` 문서는 `X.md` 가 영어, `X.ko.md` 가 한국어입니다. 새 언어는 `X.<언어코드>.md` 로 추가합니다.
 - 문서 맨 위 언어 전환 줄에 같은 문서의 모든 언어를 링크합니다 (예: `[English](CONTRIBUTING.md) | 한국어`).
 - 문서를 고치면 번역도 같은 PR에서 고칩니다. 번역을 못 하면 PR 설명에 적어 주세요.
-- `README.md`의 `## 최신 버전 :` 줄은 릴리스 워크플로우가 갱신하므로 직접 고치지 않습니다.
+- `README.md`의 `## Latest version :` 줄은 릴리스 워크플로우가 갱신하므로 직접 고치지 않습니다.
 - 확인: `python3 scripts/check-docs.py` (깨진 상대 링크, 언어 전환 링크 누락). PR에서도 `PROJECT-SEJONG-DOCS-CHECK`가 실행됩니다. 사용자용 문서(README, 사이트)에는 확인 날짜나 프로젝트 버전 같은 고정값을 적지 않으며 `python3 scripts/check-fixed-values.py`가 코드 블록 밖의 날짜·버전을 막습니다.
 
 ## 새 정보 출처 추가하기
@@ -140,7 +159,7 @@ PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Pr
 
 - 메서드 이름은 Python `snake_case`, Node와 Java `camelCase`입니다. 쓰지 않은 학교 필드는 `extra`에 담습니다.
 - 로그인이 필요한 소스는 이 절차의 대상이 아닙니다. 소스끼리는 서로 임포트할 수 없어서 로그인 세션을 어떻게 나눌지 설계가 필요하니, 이슈에서 먼저 방향을 맞춰 주세요.
-- 공개 메서드나 결과 필드를 더하거나 바꾸면 [API 안정성 정책](docs/API_STABILITY.md)의 「공개 API」 목록과 [통합 예시](docs/INTEGRATION_EXAMPLES.md)가 여전히 맞는지 확인하세요.
+- 공개 메서드나 결과 필드를 더하거나 바꾸면 [API 안정성 정책](docs/API_STABILITY.ko.md)의 「공개 API」 목록과 [통합 예시](docs/INTEGRATION_EXAMPLES.ko.md)가 여전히 맞는지 확인하세요.
 
 ## 새 기능을 추가했다면
 

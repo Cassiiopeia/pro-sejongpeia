@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pro-sejongpeia"
-version = "1.2.92"
+version = "1.2.109"
 description = "Sejong University integrated library for Python: portal login (SSO) and public school data (세종대 통합 라이브러리, 세종대 로그인 API)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -14,10 +14,14 @@ authors = [{ name = "Suh Saechan" }]
 keywords = ["sejong", "sejong-university", "세종대", "authentication", "sso", "student-verification", "school-data", "courses", "curriculum", "academic-calendar", "세종대학교"]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Operating System :: OS Independent",
   "Intended Audience :: Developers",
   "Natural Language :: Korean",
   "Topic :: Internet :: WWW/HTTP",
+  "Typing :: Typed",
 ]
 dependencies = []
 
