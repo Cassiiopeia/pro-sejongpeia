@@ -1,7 +1,19 @@
 # Changelog
 
-**Current version:** 1.2.109  
-**Last updated:** 2026-12-17T09:19:00Z  
+**Current version:** 1.2.110  
+**Last updated:** 2026-12-19T07:27:58Z  
+
+---
+
+## [1.2.110] - 2026-12-19
+
+**PR:** #234  
+
+**Other**
+- Merge pull request #194 from Cassiiopeia/dependabot/npm_and_yarn/node/npm-b7ceb5d816
+- bump typescript from 5.9.3 to 7.0.2 : fix : replace moduleResolution Node10, removed in TypeScript 7, with Bundler in the CommonJS build https://github.com/Cassiiopeia/pro-sejongpeia/pull/194
+- Merge branch 'main' into dependabot/npm_and_yarn/node/npm-b7ceb5d816
+- bump typescript in /node in the npm group
 
 ---
 

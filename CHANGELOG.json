@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-17T09:19:00Z",
-    "currentVersion": "1.2.109",
+    "lastUpdated": "2026-12-19T07:27:58Z",
+    "currentVersion": "1.2.110",
     "projectType": "spring",
-    "totalReleases": 36,
+    "totalReleases": 37,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,30 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.110",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-19",
+      "pr_number": 234,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **Other**\n\n  * Merge pull request #194 from Cassiiopeia/dependabot/npm_and_yarn/node/npm-b7ceb5d816\n  * bump typescript from 5.9.3 to 7.0.2 : fix : replace moduleResolution Node10, removed in TypeScript 7, with Bundler in the CommonJS build https://github.com/Cassiiopeia/pro-sejongpeia/pull/194\n  * Merge branch 'main' into dependabot/npm_and_yarn/node/npm-b7ceb5d816\n  * bump typescript in /node in the npm group\n\n> Generated from commit messages.",
+      "parsed_changes": {
+        "other": {
+          "title": "Other",
+          "items": [
+            "Merge pull request #194 from Cassiiopeia/dependabot/npm_and_yarn/node/npm-b7ceb5d816",
+            "bump typescript from 5.9.3 to 7.0.2 : fix : replace moduleResolution Node10, removed in TypeScript 7, with Bundler in the CommonJS build https://github.com/Cassiiopeia/pro-sejongpeia/pull/194",
+            "Merge branch 'main' into dependabot/npm_and_yarn/node/npm-b7ceb5d816",
+            "bump typescript in /node in the npm group"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.109",
       "project_type": "spring",
