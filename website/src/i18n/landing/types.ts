@@ -37,7 +37,18 @@ export interface LandingCopy {
     github: string;
     visualResultComment: string;
     latestVersionLabel: string;
+    // 히어로 오른쪽 결과 카드: 두 버튼으로 학번 인증 / 공개 데이터 화면을 바꿈
+    switchLabel: string;
+    switchAuth: string;
+    switchPublic: string;
+    authCardTitle: string;
+    authCardStatus: string;
+    authCardRows: [string, string][];
+    publicCardTitle: string;
+    publicCardStatus: string;
+    publicCardRows: [string, string][];
   };
+  quote: { text: string; author: string; role: string };
   firstCall: { title: string; lead: string; installLabel: string; authLabel: string; publicLabel: string; note: string; passwordPlaceholder: string };
   demo: {
     title: string;

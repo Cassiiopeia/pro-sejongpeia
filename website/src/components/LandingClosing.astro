@@ -1,7 +1,8 @@
 ---
-// 랜딩 마무리: 다음에 읽을 문서 링크와 면책 문구
+// 랜딩 마무리: 크림슨 면 위 교표 도장, 다음에 읽을 문서 링크, 면책 문구
 import { LANDING_COPY, REPOSITORY_URL, type LandingLocale } from '../i18n/landing';
 import { documentUrl } from '../i18n/links';
+import { BASE_PATH } from '../../site.config.mjs';
 
 interface Props {
   locale: LandingLocale;
@@ -9,13 +10,15 @@ interface Props {
 const { locale } = Astro.props;
 const copy = LANDING_COPY[locale].closing;
 // 빌드 때 생성되는 에이전트용 문서 목차 (scripts/generate-llms.mjs)
+const sealUrl = `${BASE_PATH}/sejong-seal.png`;
 const llmsTextUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/llms.txt`;
 ---
 
 <section class="landing-section landing-closing" id="read-on">
+  <img class="landing-closing__seal" src={sealUrl} width="281" height="281" alt="" loading="lazy" />
   <h2 class="landing-section__title">{copy.title}</h2>
   <p class="landing-section__lead">{copy.lead}</p>
-  <div class="landing-hero__actions">
+  <div class="landing-closing__actions">
     <a class="landing-button landing-button--primary" href={documentUrl(locale, 'start/introduction/')}>{copy.docs}</a>
     <a class="landing-button" href={documentUrl(locale, 'api-stability/')}>{copy.stability}</a>
     <a class="landing-button" href={documentUrl(locale, 'contribute/issues-and-prs/')}>{copy.contribute}</a>

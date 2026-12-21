@@ -1,24 +1,74 @@
 ---
-// 히어로 오른쪽 시각 요소: 크림슨 면 위의 코드 창 하나 + 언어 이름 (README 배너와 같은 구성)
+// 히어로 오른쪽: 점 격자 무대 위에 기울어진 결과 카드 하나. 위의 두 버튼으로 학번 인증 / 공개 데이터 예시를 바꿔 본다 (CSS :has, 스크립트 없음)
+// 카드 위 교표 스티커는 docs/assets/sejong-seal.png 를 빌드 때 public 으로 복사한 것 (scripts/sync-brand-assets.mjs)
 import { LANDING_COPY, type LandingLocale } from '../i18n/landing';
+import { BASE_PATH } from '../../site.config.mjs';
 
 interface Props {
   locale: LandingLocale;
 }
 const { locale } = Astro.props;
-const resultComment = LANDING_COPY[locale].hero.visualResultComment;
+const copy = LANDING_COPY[locale].hero;
+const sealUrl = `${BASE_PATH}/sejong-seal.png`;
+const sealAlt = locale === 'ko' ? '세종대학교 교표' : 'Sejong University seal';
 const languageNames = ['Java', 'Python', 'Node.js'];
 ---
 
-<div class="landing-visual" aria-hidden="true">
-  <div class="landing-window">
-    <div class="landing-window__bar"><span></span><span></span><span></span><b>main.py</b></div>
-    <pre><code><span class="tk">from</span> sejongpeia <span class="tk">import</span> SejongPublicData
-data = SejongPublicData()
-data.lectures(<span class="ts">"20"</span>, <span class="ts">"2026"</span>, <span class="ts">"20"</span>)
-<span class="tc"># </span><span class="tn">{resultComment}</span></code></pre>
+<div class="landing-visual">
+  <fieldset class="landing-switch">
+    <legend class="landing-visually-hidden">{copy.switchLabel}</legend>
+    <label><input type="radio" name="landing-sample" value="auth" checked /><span>{copy.switchAuth}</span></label>
+    <label><input type="radio" name="landing-sample" value="public" /><span>{copy.switchPublic}</span></label>
+  </fieldset>
+
+  <div class="landing-stage">
+    <span class="landing-tape" aria-hidden="true"></span>
+    <img class="landing-seal-sticker" src={sealUrl} width="281" height="281" alt={sealAlt} />
+    <svg class="landing-sparks" aria-hidden="true" viewBox="0 0 88 96"
+      ><path fill="#ffca32" stroke="#171722" stroke-width="3" d="M38 5Q41 39 71 44Q39 49 35 83Q31 49 4 44Q34 39 38 5Z"></path><path
+        fill="#c20f2f"
+        d="M71 60Q73 75 88 77Q74 80 71 95Q68 80 54 77Q69 74 71 60Z"></path></svg
+    >
+    <svg class="landing-rays" aria-hidden="true" viewBox="0 0 82 68"
+      ><path d="m10 38 4-31m12 34L51 9M40 54l35-8" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"></path></svg
+    >
+
+    <div class="landing-result-card">
+      <div class="landing-result-card__pane landing-result-card__pane--auth">
+        <p class="landing-result-card__head">
+          <strong>{copy.authCardTitle}</strong><span class="landing-result-card__chip">{copy.authCardStatus}</span>
+        </p>
+        <pre class="landing-result-card__code"><code><span class="tk">authenticate</span>(<span class="ts">"21011234"</span>, <span class="ts">"••••••"</span>)</code></pre>
+        <dl class="landing-result-card__rows">
+          {
+            copy.authCardRows.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="landing-result-card__pane landing-result-card__pane--public">
+        <p class="landing-result-card__head">
+          <strong>{copy.publicCardTitle}</strong><span class="landing-result-card__chip">{copy.publicCardStatus}</span>
+        </p>
+        <pre class="landing-result-card__code"><code>data.<span class="tk">lectures</span>(<span class="ts">"20"</span>, <span class="ts">"2026"</span>, <span class="ts">"20"</span>)  <span class="tc"># {copy.visualResultComment}</span></code></pre>
+        <dl class="landing-result-card__rows landing-result-card__rows--methods">
+          {
+            copy.publicCardRows.map(([label, value]) => (
+              <div>
+                <dt><code>{label}</code></dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <ul class="landing-result-card__languages" aria-label="SDK">
+        {languageNames.map((languageName) => <li>{languageName}</li>)}
+      </ul>
+    </div>
   </div>
-  <ul class="landing-visual__languages">
-    {languageNames.map((languageName) => <li>{languageName}</li>)}
-  </ul>
 </div>

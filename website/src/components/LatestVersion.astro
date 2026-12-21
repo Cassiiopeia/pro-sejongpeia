@@ -5,12 +5,11 @@ import { VERSION_FILE_URL } from '../i18n/landing/constants';
 
 interface Props {
   label: string;
-  isOnHero?: boolean; // 크림슨 히어로 위에서는 흰 글자
 }
-const { label, isOnHero = false } = Astro.props;
+const { label } = Astro.props;
 ---
 
-<span class:list={['latest-version', { 'latest-version--on-hero': isOnHero }]} data-latest-version data-version-file-url={VERSION_FILE_URL} hidden>
+<span class="latest-version" data-latest-version data-version-file-url={VERSION_FILE_URL} hidden>
   {label} <strong class="latest-version__number" data-latest-version-number></strong>
 </span>
 
@@ -64,13 +63,6 @@ const { label, isOnHero = false } = Astro.props;
   }
   .latest-version[hidden] {
     display: none;
-  }
-  .latest-version--on-hero {
-    border-color: rgba(255, 255, 255, 0.6);
-    color: rgba(255, 255, 255, 0.92);
-  }
-  .latest-version--on-hero .latest-version__number {
-    color: #fff;
   }
   .latest-version__number {
     color: var(--sl-color-white);

@@ -1,5 +1,5 @@
 ---
-// 랜딩 히어로: 한 줄 가치 제안, 부제, CTA 3개, 배지, 코드 창 시각 요소
+// 랜딩 히어로: 종이 배경 위 굵은 한 줄 가치 제안(손글씨 밑줄), 부제, CTA, 배지, 오른쪽 결과 카드
 import { LANDING_COPY, PACKAGE_BADGES, REPOSITORY_URL, type LandingLocale } from '../i18n/landing';
 import { documentUrl } from '../i18n/links';
 import HeroVisual from './HeroVisual.astro';
@@ -16,17 +16,22 @@ const copy = LANDING_COPY[locale].hero;
   <div class="landing-hero__text">
     <p class="landing-eyebrow">{copy.eyebrow}</p>
     <h1 class="landing-hero__title" id="_top">
-      {copy.titleLine}<br /><em>{copy.titleEmphasis}</em>
+      {copy.titleLine}<br /><em
+        >{copy.titleEmphasis}<svg class="landing-underline" viewBox="0 0 253 24" aria-hidden="true" preserveAspectRatio="none"
+          ><path d="M4 17Q128 -3 248 10Q173 9 123 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"
+          ></path></svg
+        ></em
+      >
     </h1>
     <p class="landing-hero__lead">{copy.lead}</p>
     <p class="landing-hero__tagline">{copy.tagline}</p>
     <div class="landing-hero__actions">
-      <a class="landing-button landing-button--primary" href="#demo">{copy.tryDemo}</a>
+      <a class="landing-button landing-button--primary landing-button--large" href="#demo">{copy.tryDemo} <span aria-hidden="true">↗</span></a>
       <a class="landing-button" href={documentUrl(locale, 'start/quickstart/')}>{copy.quickStart}</a>
       <a class="landing-button" href={REPOSITORY_URL}>{copy.github}</a>
     </div>
     <ul class="landing-badges">
-      <li><LatestVersion label={copy.latestVersionLabel} isOnHero /></li>
+      <li><LatestVersion label={copy.latestVersionLabel} /></li>
       {
         PACKAGE_BADGES.map((badge) => (
           <li>

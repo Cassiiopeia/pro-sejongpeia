@@ -2,7 +2,7 @@
 
 import type { LandingCopy, LandingLocale } from './types';
 
-type HeroSectionsCopy = Pick<LandingCopy, 'hero' | 'firstCall' | 'closing'>;
+type HeroSectionsCopy = Pick<LandingCopy, 'hero' | 'quote' | 'firstCall' | 'closing'>;
 
 export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
   ko: {
@@ -17,6 +17,30 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
       tryDemo: '바로 체험하기',
       quickStart: '빠른 시작',
       github: 'GitHub',
+      switchLabel: '예시 결과 고르기',
+      switchAuth: '학번 인증',
+      switchPublic: '공개 데이터',
+      authCardTitle: '학번 인증 결과',
+      authCardStatus: '인증 성공',
+      authCardRows: [
+        ['이름', '홍길동'],
+        ['학과', '컴퓨터공학과'],
+        ['학년', '3학년'],
+        ['상태', '재학'],
+      ],
+      publicCardTitle: '로그인 없이 받는 데이터',
+      publicCardStatus: '로그인 불필요',
+      publicCardRows: [
+        ['departments()', '학과·전공 목록'],
+        ['lectures()', '학기 전체 개설강좌'],
+        ['calendar()', '학사일정'],
+        ['cafeteria_menu()', '오늘의 학식'],
+      ],
+    },
+    quote: {
+      text: '포털 HTML을 긁던 시간은 이제 끝. 한 줄이면 학번 인증, 한 줄이면 학교 데이터.',
+      author: 'Pro Sejongpeia',
+      role: 'Java · Python · Node.js 같은 메서드, 같은 결과',
     },
     firstCall: {
       title: '30초면 첫 호출',
@@ -41,8 +65,8 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
   en: {
     hero: {
       eyebrow: 'Pro Sejongpeia · A little utopia for Sejong developers',
-      titleLine: 'Everything you need',
-      titleEmphasis: 'to build on Sejong University',
+      titleLine: 'Everything Sejong developers need,',
+      titleEmphasis: 'all in one place',
       lead: 'From student login to departments, lectures, the academic calendar and cafeterias. The public school data you get without logging in comes with the same methods and results in Java · Python · Node.js.',
       tagline: 'Fast and light · gentle on requests · never stores a password · checked against the real portal daily',
       visualResultComment: 'every course of the term',
@@ -50,6 +74,30 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
       tryDemo: 'Try it live',
       quickStart: 'Quick start',
       github: 'GitHub',
+      switchLabel: 'Pick a sample result',
+      switchAuth: 'Student login',
+      switchPublic: 'Public data',
+      authCardTitle: 'Student verification',
+      authCardStatus: 'Verified',
+      authCardRows: [
+        ['Name', 'Gildong Hong'],
+        ['Major', 'Computer Science'],
+        ['Year', '3rd year'],
+        ['Status', 'Enrolled'],
+      ],
+      publicCardTitle: 'Data with no login',
+      publicCardStatus: 'No login needed',
+      publicCardRows: [
+        ['departments()', 'Departments and majors'],
+        ['lectures()', 'Every course of the term'],
+        ['calendar()', 'Academic calendar'],
+        ['cafeteria_menu()', "Today's cafeteria menu"],
+      ],
+    },
+    quote: {
+      text: 'Stop scraping portal HTML. One line verifies a student, one line gets the school data.',
+      author: 'Pro Sejongpeia',
+      role: 'Same methods, same results in Java · Python · Node.js',
     },
     firstCall: {
       title: 'Your first call in 30 seconds',

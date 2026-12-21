@@ -1,6 +1,7 @@
 ---
-// 랜딩 페이지 조립: 히어로 > 기능 개요 > 선택 이유 4가지 > 첫 호출 > 체험 > 지원 매트릭스 > 어려운 부분 > 마무리
+// 랜딩 페이지 조립: 히어로 > 한 줄 약속 > 기능 개요 > 선택 이유 4가지 > 첫 호출 > 체험 > 지원 매트릭스 > 어려운 부분 > 마무리
 import LandingHero from './LandingHero.astro';
+import LandingQuote from './LandingQuote.astro';
 import FeatureGrid from './FeatureGrid.astro';
 import Pillars from './Pillars.astro';
 import FirstCall from './FirstCall.astro';
@@ -18,6 +19,7 @@ const { locale } = Astro.props;
 
 <div class="landing not-content">
   <LandingHero locale={locale} />
+  <LandingQuote locale={locale} />
   <FeatureGrid locale={locale} />
   <Pillars locale={locale} />
   <FirstCall locale={locale} />
@@ -26,3 +28,25 @@ const { locale } = Astro.props;
   <HardParts locale={locale} />
   <LandingClosing locale={locale} />
 </div>
+
+<script>
+  // 스크롤해서 화면에 들어온 섹션에 .is-landed 를 붙여 한 번만 떠오르게 함.
+  // 스크립트가 없거나 움직임 줄이기 설정이면 처음부터 다 보임 (.landing--reveal 이 붙지 않음)
+  const landingRoot = document.querySelector<HTMLElement>('.landing');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (landingRoot && !prefersReducedMotion && 'IntersectionObserver' in window) {
+    const revealTargets = landingRoot.querySelectorAll<HTMLElement>('.landing-section, [data-landing-reveal]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-landed');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    landingRoot.classList.add('landing--reveal');
+    revealTargets.forEach((target) => observer.observe(target));
+  }
+</script>
