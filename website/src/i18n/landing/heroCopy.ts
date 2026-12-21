@@ -38,7 +38,7 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
       ],
     },
     quote: {
-      text: '포털 HTML을 긁던 시간은 이제 끝. 한 줄이면 학번 인증, 한 줄이면 학교 데이터.',
+      lines: ['포털 HTML을 긁던 시간은 이제 끝.', '한 줄이면 학번 인증, 한 줄이면 학교 데이터.'],
       author: 'Pro Sejongpeia',
       role: 'Java · Python · Node.js 같은 메서드, 같은 결과',
     },
@@ -95,7 +95,7 @@ export const HERO_COPY: Record<LandingLocale, HeroSectionsCopy> = {
       ],
     },
     quote: {
-      text: 'Stop scraping portal HTML. One line verifies a student, one line gets the school data.',
+      lines: ['Stop scraping portal HTML.', 'One line verifies a student, one line gets the school data.'],
       author: 'Pro Sejongpeia',
       role: 'Same methods, same results in Java · Python · Node.js',
     },

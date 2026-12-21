@@ -171,6 +171,8 @@ body {
 /* 히어로: 종이색 바탕 위 굵은 제목과 손글씨 밑줄(pro-linkedin 소개 페이지와 같은 결), 오른쪽은 기울어진 결과 카드 */
 .landing-hero {
   position: relative;
+  /* 카드 장식이 좁은 화면에서 가로 스크롤을 만들지 않도록 */
+  overflow-x: clip;
   display: grid;
   gap: 3rem;
   align-items: center;
@@ -178,7 +180,7 @@ body {
 }
 @media (min-width: 900px) {
   .landing-hero {
-    grid-template-columns: 48% 52%;
+    grid-template-columns: 54% 46%;
     gap: 0;
     padding: 4.5rem 0 5rem;
   }
@@ -207,7 +209,7 @@ body {
 }
 .landing-hero__title {
   margin: 1.1rem 0 1.6rem !important;
-  font-size: clamp(2.1rem, 5.6vw, 4.6rem);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
   font-weight: 850;
   line-height: 1.16;
   letter-spacing: -0.055em;
@@ -215,7 +217,7 @@ body {
   text-wrap: balance;
 }
 :root[lang='en'] .landing-hero__title {
-  font-size: clamp(2.1rem, 4.8vw, 4rem);
+  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
   line-height: 1.08;
 }
 .landing-hero__title em {
@@ -334,6 +336,7 @@ body {
 }
 .landing-result-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--landing-line);
   border-radius: 24px;
   background: var(--landing-card);
@@ -351,6 +354,7 @@ body {
 }
 .landing-result-card__pane {
   grid-row: 1;
+  min-width: 0;
   padding: 1.5rem 1.5rem 1rem;
 }
 .landing-result-card__pane--public,
@@ -366,7 +370,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-right: 3.5rem;
+  padding-right: 4.5rem;
 }
 .landing-result-card__head strong {
   font-size: 1.15rem;
@@ -401,8 +405,8 @@ body {
   background: #17141c;
   font: 500 0.76rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   color: #e7e3ea;
-  overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .landing-result-card__code code {
   font: inherit;
@@ -418,10 +422,14 @@ body {
 }
 .landing-result-card__rows > div {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.62rem 0;
   border-top: 1px solid var(--landing-line);
+}
+.landing-result-card__rows :is(dt, dd) {
+  margin: 0 !important;
 }
 .landing-result-card__rows dt {
   color: var(--landing-quiet);
@@ -441,7 +449,7 @@ body {
   font-size: 0.82rem;
   font-weight: 700;
 }
-.landing-result-card__languages {
+.landing .landing-result-card__languages {
   grid-row: 2;
   display: flex;
   gap: 0.4rem;
@@ -516,8 +524,11 @@ body {
   .landing-result-card__pane {
     padding: 1.25rem 1.1rem 0.9rem;
   }
-  .landing-result-card__languages {
+  .landing .landing-result-card__languages {
     padding: 0.7rem 1.1rem 1.1rem;
+  }
+  .landing-result-card__head {
+    padding-right: 3.2rem;
   }
 }
 
@@ -556,6 +567,9 @@ body {
   line-height: 1.35;
   letter-spacing: -0.045em;
   text-wrap: balance;
+}
+.landing-quote__bubble span {
+  display: block;
 }
 .landing-quote__author {
   display: flex;
