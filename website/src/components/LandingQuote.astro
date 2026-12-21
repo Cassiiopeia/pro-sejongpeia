@@ -1,0 +1,22 @@
+---
+// 히어로 아래 한 줄 약속: 교표를 프로필 사진처럼 둔 말풍선 (연한 크림슨 띠 위)
+import { LANDING_COPY, type LandingLocale } from '../i18n/landing';
+import { BASE_PATH } from '../../site.config.mjs';
+
+interface Props {
+  locale: LandingLocale;
+}
+const { locale } = Astro.props;
+const copy = LANDING_COPY[locale].quote;
+const sealUrl = `${BASE_PATH}/sejong-seal.png`;
+---
+
+<section class="landing-quote" data-landing-reveal>
+  <figure class="landing-quote__figure">
+    <img class="landing-quote__avatar" src={sealUrl} width="281" height="281" alt="" loading="lazy" />
+    <div>
+      <blockquote class="landing-quote__bubble">{copy.text}</blockquote>
+      <figcaption class="landing-quote__author"><strong>{copy.author}</strong><span>{copy.role}</span></figcaption>
+    </div>
+  </figure>
+</section>
