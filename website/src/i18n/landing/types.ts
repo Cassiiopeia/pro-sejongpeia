@@ -48,7 +48,8 @@ export interface LandingCopy {
     publicCardStatus: string;
     publicCardRows: [string, string][];
   };
-  quote: { text: string; author: string; role: string };
+  // 말풍선 문구: 줄마다 끊어 보여 줌
+  quote: { lines: string[]; author: string; role: string };
   firstCall: { title: string; lead: string; installLabel: string; authLabel: string; publicLabel: string; note: string; passwordPlaceholder: string };
   demo: {
     title: string;
