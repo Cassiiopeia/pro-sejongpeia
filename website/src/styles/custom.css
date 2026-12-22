@@ -171,8 +171,6 @@ body {
 /* 히어로: 종이색 바탕 위 굵은 제목과 손글씨 밑줄(pro-linkedin 소개 페이지와 같은 결), 오른쪽은 기울어진 결과 카드 */
 .landing-hero {
   position: relative;
-  /* 카드 장식이 좁은 화면에서 가로 스크롤을 만들지 않도록 */
-  overflow-x: clip;
   display: grid;
   gap: 3rem;
   align-items: center;
@@ -509,6 +507,10 @@ body {
   color: var(--landing-accent);
 }
 @media (max-width: 540px) {
+  /* 카드 장식이 좁은 화면에서 가로 스크롤을 만들지 않도록 */
+  .landing-hero {
+    overflow-x: clip;
+  }
   .landing-stage {
     width: 86%;
   }
