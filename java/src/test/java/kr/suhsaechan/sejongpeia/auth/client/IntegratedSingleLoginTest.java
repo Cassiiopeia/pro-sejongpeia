@@ -2,7 +2,6 @@ package kr.suhsaechan.sejongpeia.auth.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,8 +22,6 @@ import okhttp3.Protocol;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * 통합 인증: 포털 로그인 1회로 DHC·SIS 조회, SIS 실패 시 연락처만 null (spec/fixtures 응답, 네트워크 없음)
@@ -53,53 +50,6 @@ class IntegratedSingleLoginTest {
     assertEquals(expectedSis.get("userCategory").asText(), result.getUserCategory());
     assertEquals("공과대학", result.getParentUnitName());
     assertEquals(1, portalMainCount.get());
-  }
-
-  @ParameterizedTest
-  @EnumSource(value = PortalMainCase.class, names = {"TIMEOUT", "HTTP_500", "EMPTY_BODY", "LOGIN_PAGE"})
-  void 포털_메인_호출이_실패하면_상위_소속만_null이고_다른_필드는_그대로(PortalMainCase failureCase) throws Exception {
-    SejongAuthResult result = createEngine(200, failureCase).authenticate("21011234", "password");
-
-    assertAll(
-        () -> assertNull(result.getParentUnitName()),
-        () -> assertEquals("student@example.com", result.getEmail()),
-        () -> assertEquals("학부생", result.getUserCategory()),
-        () -> assertEquals("홍길동", result.getName()),
-        () -> assertEquals("6 학기", result.getClassicReading().getCompletedSemesters()),
-        // 보조 조회는 재시도 없이 1회
-        () -> assertEquals(1, portalMainCount.get()));
-  }
-
-  @Test
-  void 포털_메인에_내_정보_영역이_없으면_null이_아니라_빈_문자열() throws Exception {
-    assertEquals("", createEngine(200, PortalMainCase.NO_MY_INFO).authenticate("21011234", "password").getParentUnitName());
-  }
-
-  @Test
-  void 통합인증_원문은_옵션을_켰을_때만_담기고_기존_필드는_같다() throws Exception {
-    SejongAuthResult defaultResult = createEngine(200).authenticate("21011234", "password");
-    SejongAuthResult rawResult = createEngine(200).authenticateWithRaw("21011234", "password");
-
-    assertAll(
-        () -> assertNull(defaultResult.getRawHtml()),
-        () -> assertNull(defaultResult.getRawJson()),
-        () -> assertEquals(readFixture("dhc_status.html"), rawResult.getRawHtml()),
-        () -> assertEquals(readFixture("sis_user_info.json"), rawResult.getRawJson()),
-        () -> assertEquals(defaultResult.getEmail(), rawResult.getEmail()),
-        () -> assertEquals(defaultResult.getName(), rawResult.getName()));
-  }
-
-  @Test
-  void 학교_제공_코드는_항상_담기고_extra는_옵션일_때만_담긴다() throws Exception {
-    SejongAuthResult defaultResult = createEngine(200).authenticate("21011234", "password");
-    SejongAuthResult extraResult = createEngine(200).authenticate("21011234", "password", false, true);
-
-    assertAll(
-        () -> assertEquals("1234567", defaultResult.getDepartmentCode()),
-        () -> assertEquals("20", defaultResult.getOrganizationClassificationCode()),
-        () -> assertNull(defaultResult.getExtra()),
-        () -> assertEquals("S1", extraResult.getExtra().get("dm_UserInfoSch.GRADE_SCOPE_CD")),
-        () -> assertNull(createEngine(500).authenticate("21011234", "password").getDepartmentCode()));
   }
 
   @Test

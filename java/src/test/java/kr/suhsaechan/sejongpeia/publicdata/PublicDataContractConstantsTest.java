@@ -18,15 +18,12 @@ class PublicDataContractConstantsTest {
   private final JsonNode publicData = contract.get("publicData");
 
   @Test
-  void 요청_공통_값이_contract와_같다() {
+  void 공개_데이터_값이_contract와_같다() {
     assertEquals(publicData.get("jsonAccept").asText(), OkHttpPublicDataHttpCaller.JSON_ACCEPT);
     assertEquals(publicData.get("formContentType").asText(), OkHttpPublicDataHttpCaller.FORM_CONTENT_TYPE);
     assertEquals(publicData.get("formRequestedWith").asText(), OkHttpPublicDataHttpCaller.FORM_REQUESTED_WITH);
     assertEquals(contract.get("sis").get("submitErrorKey").asText(), PublicDataFetcher.SUBMIT_ERROR_KEY);
-  }
 
-  @Test
-  void SIS_시간표와_교육과정_값이_contract와_같다() {
     JsonNode sisTimetable = publicData.get("sisTimetable");
     JsonNode curriculum = publicData.get("curriculum");
 
@@ -40,10 +37,7 @@ class PublicDataContractConstantsTest {
     assertEquals(textsOf(sisTimetable.get("lectureEmptyFilterKeys")), AcademicSource.LECTURE_EMPTY_FILTER_KEYS);
     assertEquals(curriculum.get("url").asText(), AcademicSource.CURRICULUM_COURSE_URL);
     assertEquals(textsOf(curriculum.get("queryKeys")), AcademicSource.CURRICULUM_QUERY_KEYS);
-  }
 
-  @Test
-  void 학사일정_값이_contract와_같다() {
     JsonNode calendar = publicData.get("calendar");
     JsonNode graduateCalendar = publicData.get("graduateCalendar");
 
@@ -54,10 +48,7 @@ class PublicDataContractConstantsTest {
     assertEquals(graduateCalendar.get("urlTemplate").asText(), CalendarSource.GRADUATE_CALENDAR_URL);
     assertEquals(textsOf(graduateCalendar.get("queryKeys")), CalendarSource.GRADUATE_CALENDAR_QUERY_KEYS);
     assertEquals(graduateCalendar.get("siteIdPattern").asText(), CalendarSource.GRADUATE_SITE_ID_PATTERN.pattern());
-  }
 
-  @Test
-  void 기숙사_값이_contract와_같다() {
     JsonNode dormitory = publicData.get("dormitory");
 
     assertEquals(dormitory.get("menuUrl").asText(), DormitorySource.DORMITORY_MENU_URL);
@@ -67,10 +58,7 @@ class PublicDataContractConstantsTest {
     assertEquals(dormitory.get("noticeSearchType").asText(), DormitorySource.DORMITORY_NOTICE_SEARCH_TYPE);
     assertEquals(textsOf(dormitory.get("menuFormKeys")), DormitorySource.DORMITORY_MENU_FORM_KEYS);
     assertEquals(textsOf(dormitory.get("noticeFormKeys")), DormitorySource.DORMITORY_NOTICE_FORM_KEYS);
-  }
 
-  @Test
-  void 학식_캠퍼스_비교과_값이_contract와_같다() {
     JsonNode cafeteria = publicData.get("cafeteria");
     JsonNode campusMap = publicData.get("campusMap");
     JsonNode extracurricular = publicData.get("extracurricular");
