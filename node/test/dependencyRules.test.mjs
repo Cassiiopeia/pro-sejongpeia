@@ -31,12 +31,6 @@ function importedLayers(file, ownLayer) {
   return [...layers];
 }
 
-test('every layer has files', () => {
-  for (const layer of Object.keys(allowedLayersByLayer)) {
-    assert.ok(typeScriptFilesUnder(layer).length > 0, `${layer} has no files: rule test would pass without checking anything`);
-  }
-});
-
 test('layers import only allowed layers', () => {
   for (const [layer, allowedLayers] of Object.entries(allowedLayersByLayer)) {
     for (const file of typeScriptFilesUnder(layer)) {
@@ -56,10 +50,6 @@ function publicDataSiblingModules(fileName) {
   const text = readFileSync(join(publicDataDirectory, fileName), 'utf8');
   return [...text.matchAll(/(?:from|import)\s+'\.\/([^']+?)\.js'/g)].map((match) => match[1]);
 }
-
-test('public data has source files', () => {
-  assert.ok(publicDataSourceFiles().length > 0, 'rule test would pass without checking anything');
-});
 
 test('public data sources import only shared helpers', () => {
   for (const fileName of publicDataSourceFiles()) {

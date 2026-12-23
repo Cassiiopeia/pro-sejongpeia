@@ -38,18 +38,6 @@ cd node && npm ci && npm test                     # Node 18+
 
 Live tests log in to the real Sejong portal, so they only run when you provide an account.
 
-- Python and Node: set `SEJONG_TEST_STUDENT_ID` and `SEJONG_TEST_PASSWORD`, then run the tests as above.
-- Java: create `java/src/test/resources/application-dev.yml` (in `.gitignore`).
-
-  ```yaml
-  sejong:
-    auth:
-      test:
-        student-id: "your student ID"
-        password: "your password"
-  ```
-
-  The `실제인증_*` tests in `SuhSejongAuthEngineTest` are `@Disabled`. Remove it locally and restore it before committing.
 - All three at once, comparing results field by field (no personal data printed):
 
   ```bash

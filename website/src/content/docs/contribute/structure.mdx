@@ -38,18 +38,6 @@ cd node && npm ci && npm test                     # Node 18+
 
 실제 세종대 포털에 로그인하므로 계정을 넣었을 때만 실행됩니다.
 
-- Python, Node: `SEJONG_TEST_STUDENT_ID`, `SEJONG_TEST_PASSWORD` 환경변수를 설정하고 위 명령으로 실행합니다.
-- Java: `java/src/test/resources/application-dev.yml`을 만듭니다 (`.gitignore` 대상).
-
-  ```yaml
-  sejong:
-    auth:
-      test:
-        student-id: "본인 학번"
-        password: "본인 비밀번호"
-  ```
-
-  `SuhSejongAuthEngineTest`의 `실제인증_*` 테스트는 `@Disabled`입니다. 로컬에서만 빼고 실행한 뒤 커밋 전에 되돌립니다.
 - 세 언어를 한 번에 돌리고 결과를 필드별로 비교합니다 (개인정보는 출력하지 않음).
 
   ```bash

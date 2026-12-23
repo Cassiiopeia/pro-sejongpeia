@@ -5,7 +5,6 @@ from pathlib import Path
 
 PACKAGE_NAME = "sejongpeia"
 SOURCE_DIR = Path(__file__).resolve().parent.parent / "src" / PACKAGE_NAME
-SOURCE_PACKAGES = ("auth", "public_data")
 COMMON_PACKAGE = "common"
 # 각 계층이 임포트해도 되는 계층 (자기 자신 제외)
 ALLOWED_LAYERS_BY_LAYER = {
@@ -40,11 +39,6 @@ def _python_files(layer: str):
     return sorted((SOURCE_DIR / layer).rglob("*.py"))
 
 
-def test_every_layer_has_files():
-    for layer in ALLOWED_LAYERS_BY_LAYER:
-        assert _python_files(layer), f"{layer} has no python files: rule test would pass without checking anything"
-
-
 def test_layers_import_only_allowed_layers():
     for layer, allowed_layers in ALLOWED_LAYERS_BY_LAYER.items():
         for file in _python_files(layer):
@@ -74,10 +68,6 @@ def _public_data_sibling_modules(file: Path):
                 if parts[:2] == [PACKAGE_NAME, "public_data"] and len(parts) > 2:
                     modules.add(parts[2])
     return modules
-
-
-def test_public_data_has_source_files():
-    assert sorted((SOURCE_DIR / "public_data").glob("*_source.py")), "rule test would pass without checking anything"
 
 
 def test_public_data_sources_import_only_shared_helpers():

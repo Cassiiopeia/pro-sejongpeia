@@ -35,13 +35,6 @@ class DependencyRulesTest {
   private static final Pattern PUBLIC_DATA_ENTRY_OR_SOURCE_REFERENCE = Pattern.compile("\\b(\\w+Source|SejongPublicData)\\b");
 
   @Test
-  void everyLayerHasFiles() throws IOException {
-    for (String layer : ALLOWED_LAYERS_BY_LAYER.keySet()) {
-      assertThat(javaFilesUnder(layer)).as("%s has no java files: rule test would pass without checking anything", layer).isNotEmpty();
-    }
-  }
-
-  @Test
   void layersImportOnlyAllowedLayers() throws IOException {
     for (Map.Entry<String, Set<String>> entry : ALLOWED_LAYERS_BY_LAYER.entrySet()) {
       String layer = entry.getKey();

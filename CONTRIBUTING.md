@@ -90,18 +90,6 @@ Docs and contract check scripts (also run by `PROJECT-SEJONG-DOCS-CHECK`):
 
 Live tests log in to the real Sejong portal, so they only run when you provide an account.
 
-- Python and Node: set `SEJONG_TEST_STUDENT_ID` and `SEJONG_TEST_PASSWORD`, then run the tests as above
-- Java: create `java/src/test/resources/application-dev.yml` (in `.gitignore`)
-
-  ```yaml
-  sejong:
-    auth:
-      test:
-        student-id: "your student ID"
-        password: "your password"
-  ```
-
-  The `실제인증_*` tests in `SuhSejongAuthEngineTest` are `@Disabled`; remove it locally and restore before committing.
 - All three at once, comparing results field by field (no personal data printed):
 
   ```bash

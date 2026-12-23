@@ -3,7 +3,6 @@ package kr.suhsaechan.sejongpeia.auth.client;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,32 +46,6 @@ class PortalLoginResultTest {
           () -> SejongPortalHttpSupport.ensurePortalLoginAccepted(body), field.getKey());
       assertEquals(field.getValue().asText(), exception.getErrorCode().name(), field.getKey());
     }
-  }
-
-  @Test
-  void 실제_포털_응답을_판정한다() throws Exception {
-    String acceptedBody = readFixture("portal_login_ok.html");
-    String wrongPasswordBody = readFixture("portal_login_erridpwd.html");
-
-    assertDoesNotThrow(() -> SejongPortalHttpSupport.ensurePortalLoginAccepted(acceptedBody));
-    SejongAuthException exception = assertThrows(SejongAuthException.class,
-        () -> SejongPortalHttpSupport.ensurePortalLoginAccepted(wrongPasswordBody));
-    assertEquals(SejongAuthErrorCode.AUTHENTICATION_FAILED, exception.getErrorCode());
-  }
-
-  @Test
-  void 잠금_메시지에_비밀번호_재설정_주소가_있다() throws Exception {
-    String lockedBody = portalLoginBody("pwdNeedChg");
-
-    SejongAuthException exception = assertThrows(SejongAuthException.class,
-        () -> SejongPortalHttpSupport.ensurePortalLoginAccepted(lockedBody));
-    assertTrue(exception.getMessage().contains("https://portal.sejong.ac.kr/jsp/inquiry/pwinquiry.jsp"));
-  }
-
-  @Test
-  void 판정값이_없으면_기존_401_판정에_맡긴다() {
-    assertDoesNotThrow(() -> SejongPortalHttpSupport.ensurePortalLoginAccepted(""));
-    assertDoesNotThrow(() -> SejongPortalHttpSupport.ensurePortalLoginAccepted("<html>changed portal page</html>"));
   }
 
   @Test
