@@ -1,5 +1,4 @@
-"""클라이언트 흐름: 입력 검증, 401, SIS 실패 무시, 타임아웃, 재시도 (네트워크 없음)"""
-
+"""클라이언트 흐름: 계정 잠금·비밀번호 노출 방지, 통합 인증 결과 (네트워크 없음)"""
 
 import pytest
 from conftest import FakeSession, ok, status
