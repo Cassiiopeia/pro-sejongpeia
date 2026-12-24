@@ -83,7 +83,7 @@ public class SejongSisAuthResult {
 
   @Override
   public String toString() {
-    return String.format("SejongSisAuthResult{success=%s, major='%s', studentId='%s', name='%s', email='%s', phoneNumber='%s', englishName='%s', userCategory='%s', authenticatedAt=%s}",
-        success, major, studentId, name, email, phoneNumber, englishName, userCategory, authenticatedAt);
+    return String.format("SejongSisAuthResult{success=%s, major='%s', userCategory='%s', authenticatedAt=%s}",
+        success, major, userCategory, authenticatedAt);
   }
 }

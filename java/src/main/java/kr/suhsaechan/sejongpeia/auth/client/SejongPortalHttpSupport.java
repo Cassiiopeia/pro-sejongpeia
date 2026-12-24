@@ -99,7 +99,7 @@ final class SejongPortalHttpSupport {
         .header("Cookie", PORTAL_DEFAULT_COOKIE)
         .build();
 
-    log.debug("[sejong auth] portal login request : rtUrl={}, studentId={}", returnUrl, studentId);
+    log.debug("[sejong auth] portal login request : rtUrl={}", returnUrl);
     try (Response response = SejongHttpSupport.executeWithRetry(client, request, properties.getMaxRetry())) {
       log.debug("[sejong auth] portal login response : code={}", response.code());
       ensurePortalLoginAccepted(response.body() == null ? "" : response.body().string());
