@@ -95,7 +95,7 @@ public class SejongAuthResult {
 
   @Override
   public String toString() {
-    return String.format("SejongAuthResult{success=%s, major='%s', studentId='%s', name='%s', grade='%s', status='%s', email='%s', phoneNumber='%s', englishName='%s', userCategory='%s', parentUnitName='%s', authenticatedAt=%s}",
-        success, major, studentId, name, grade, status, email, phoneNumber, englishName, userCategory, parentUnitName, authenticatedAt);
+    return String.format("SejongAuthResult{success=%s, major='%s', grade='%s', status='%s', userCategory='%s', parentUnitName='%s', authenticatedAt=%s}",
+        success, major, grade, status, userCategory, parentUnitName, authenticatedAt);
   }
 }

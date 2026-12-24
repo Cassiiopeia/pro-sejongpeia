@@ -78,7 +78,7 @@ public class SuhSejongAuthEngine {
   private SejongAuthResult authenticateIntegrated(String studentId, String password, boolean shouldIncludeRaw,
       boolean shouldIncludeExtra) {
     validateCredentials(studentId, password);
-    log.info("[sejong auth] integrated auth started : studentId={}", studentId);
+    log.info("[sejong auth] integrated auth started");
 
     // 1. 포털 로그인 1회 + DHC에서 학생 정보·고전독서 (실패 시 예외)
     SejongPortalSession session = portalClient.openSession(studentId, password);
@@ -139,7 +139,7 @@ public class SuhSejongAuthEngine {
         .extra(shouldIncludeExtra ? fields.extra() : null)
         .build();
 
-    log.info("[sejong auth] integrated auth completed : studentId={}", studentId);
+    log.info("[sejong auth] integrated auth completed");
     return result;
   }
 
@@ -155,7 +155,7 @@ public class SuhSejongAuthEngine {
     if (!BUSINESS_PERIOD_YEAR.matcher(yearText).matches() || !BUSINESS_PERIOD_MONTH.matcher(monthText).matches()) {
       throw new SejongAuthException(SejongAuthErrorCode.INVALID_INPUT, "Year must be 4 digits and month 1-12 or empty");
     }
-    log.info("[sejong auth] SIS business periods started : studentId={}", studentId);
+    log.info("[sejong auth] SIS business periods started");
 
     SejongPortalSession session = sisClient.openSession(studentId, password);
     String userInfoJson = sisClient.fetchInitUserInfoJson(session);
@@ -215,11 +215,11 @@ public class SuhSejongAuthEngine {
    */
   private SejongDhcAuthResult authenticateDhc(String studentId, String password, boolean shouldIncludeRawHtml) {
     validateCredentials(studentId, password);
-    log.info("[sejong auth] DHC auth started : studentId={}, raw={}", studentId, shouldIncludeRawHtml);
+    log.info("[sejong auth] DHC auth started : raw={}", shouldIncludeRawHtml);
 
     SejongDhcAuthResult dhcResult = buildDhcResult(portalClient.authenticateAndFetchHtml(studentId, password), shouldIncludeRawHtml);
 
-    log.info("[sejong auth] DHC auth completed : studentId={}", studentId);
+    log.info("[sejong auth] DHC auth completed");
     return dhcResult;
   }
 
@@ -229,14 +229,14 @@ public class SuhSejongAuthEngine {
   private SejongSisAuthResult authenticateSis(String studentId, String password, boolean shouldIncludeRawJson,
       boolean shouldIncludeExtra) {
     validateCredentials(studentId, password);
-    log.info("[sejong auth] SIS auth started : studentId={}, raw={}", studentId, shouldIncludeRawJson);
+    log.info("[sejong auth] SIS auth started : raw={}", shouldIncludeRawJson);
 
     String json = sisClient.authenticateAndFetchJson(studentId, password);
     // 틀린 비밀번호는 401 이 아니라 200 + _SUBMIT_ERROR_(LOGOUT)
     sisParser.ensureLoggedIn(json);
     SejongSisAuthResult sisResult = buildSisResult(json, shouldIncludeRawJson, shouldIncludeExtra);
 
-    log.info("[sejong auth] SIS auth completed : studentId={}", studentId);
+    log.info("[sejong auth] SIS auth completed");
     return sisResult;
   }
 

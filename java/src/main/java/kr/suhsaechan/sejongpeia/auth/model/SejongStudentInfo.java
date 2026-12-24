@@ -11,4 +11,10 @@ public record SejongStudentInfo(
     String grade,
     String status
 ) {
+
+  /** 학번과 이름은 로그에 남지 않게 뺀다 */
+  @Override
+  public String toString() {
+    return "SejongStudentInfo{major='" + major + "', grade='" + grade + "', status='" + status + "'}";
+  }
 }

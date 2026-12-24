@@ -38,7 +38,7 @@ public class SejongDhcAuthResult {
 
   @Override
   public String toString() {
-    return String.format("SejongDhcAuthResult{success=%s, major='%s', studentId='%s', name='%s', grade='%s', status='%s', classicReading=%s, authenticatedAt=%s}",
-        success, major, studentId, name, grade, status, classicReading, authenticatedAt);
+    return String.format("SejongDhcAuthResult{success=%s, major='%s', grade='%s', status='%s', classicReading=%s, authenticatedAt=%s}",
+        success, major, grade, status, classicReading, authenticatedAt);
   }
 }
