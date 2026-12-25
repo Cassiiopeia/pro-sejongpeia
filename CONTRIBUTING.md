@@ -66,7 +66,7 @@ cd python; py -m venv .venv; .\.venv\Scripts\Activate.ps1; python -m pip install
 cd node; npm ci; npm test; cd ..
 ```
 
-If PowerShell blocks the activation script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. The repository scripts in `scripts/` that end in `.sh` need Git Bash. If a Python script fails on an encoding error, set `$env:PYTHONUTF8 = "1"`. Linux is covered by CI; the Windows steps have not been verified on a real machine yet.
+If PowerShell blocks the activation script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. The repository scripts in `scripts/` that end in `.sh` need Git Bash. If a Python script fails on an encoding error, set `$env:PYTHONUTF8 = "1"`. Linux is covered by CI; the Windows test steps were run on Windows 11 with Windows PowerShell 5.1.
 
 ## Tests and checks
 

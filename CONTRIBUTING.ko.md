@@ -66,7 +66,7 @@ cd python; py -m venv .venv; .\.venv\Scripts\Activate.ps1; python -m pip install
 cd node; npm ci; npm test; cd ..
 ```
 
-PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Process RemoteSigned` 를 먼저 실행합니다. `scripts/` 의 `.sh` 는 Git Bash 가 필요합니다. Python 스크립트가 인코딩 오류로 실패하면 `$env:PYTHONUTF8 = "1"` 을 설정합니다. Linux 는 CI 가 확인하고, Windows 절차는 실제 장비에서 아직 확인하지 않았습니다.
+PowerShell 이 activate 스크립트를 막으면 `Set-ExecutionPolicy -Scope Process RemoteSigned` 를 먼저 실행합니다. `scripts/` 의 `.sh` 는 Git Bash 가 필요합니다. Python 스크립트가 인코딩 오류로 실패하면 `$env:PYTHONUTF8 = "1"` 을 설정합니다. Linux 는 CI 가 확인하고, Windows 테스트 절차는 Windows 11 의 Windows PowerShell 5.1 에서 실행해 확인했습니다.
 
 ## 테스트와 점검
 
