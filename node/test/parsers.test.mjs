@@ -44,3 +44,11 @@ test('portalLoginResultMatchesPortalScreen', () => {
     else throwsWithCode(() => ensurePortalLoginAccepted(body), expectedCode);
   }
 });
+
+test('sharedAnswerCasesForTablesAndSisJson', () => {
+  const cases = JSON.parse(readFixture('answer_cases.json'));
+  assert.deepEqual(parseClassicReading(cases.emptyCell.html).examRecords, cases.emptyCell.examRecords);
+  for (const body of cases.sisWithoutUserInfo.bodies) {
+    assert.throws(() => parseSisUserInfo(body), (error) => error.code === cases.sisWithoutUserInfo.error);
+  }
+});

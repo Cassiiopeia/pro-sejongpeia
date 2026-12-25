@@ -1,7 +1,10 @@
 """클라이언트 흐름: 계정 잠금·비밀번호 노출 방지, 통합 인증 결과 (네트워크 없음)"""
 
+import http.client
+import urllib.request
+
 import pytest
-from conftest import FakeSession, ok, status
+from conftest import FakeSession, ok, read_expected, status
 
 from sejongpeia import ErrorCode, SejongAuthClient, SejongAuthError
 
@@ -121,3 +124,32 @@ def test_session_request_rejects_addresses_outside_the_school(url):
 
     assert error.value.code == ErrorCode.INVALID_INPUT
     assert sessions[0].requested_urls == [LOGIN]
+
+
+def test_shared_answer_cases_for_empty_and_cut_off_responses(monkeypatch):
+    cases = read_expected("answer_cases.json")
+    client, _ = client_with({LOGIN: [ok()], CLASSIC_SSO: [ok()], CLASSIC_STATUS: [ok("")]})
+    with pytest.raises(SejongAuthError) as error:
+        client.authenticate_dhc("21011234", "pw")
+    assert error.value.code == cases["emptyBody"]["error"]
+
+    def cut_off(self, request, data=None, timeout=None):
+        raise http.client.IncompleteRead(b"")
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", cut_off)
+    with pytest.raises(SejongAuthError) as error:
+        SejongAuthClient().authenticate_dhc("21011234", "pw")
+    assert error.value.code == cases["cutOffResponse"]["error"]
+
+
+def test_printing_results_shows_no_personal_data(dhc_html, sis_json):
+    client, _ = client_with({
+        LOGIN: [ok()], CLASSIC_SSO: [ok()], CLASSIC_STATUS: [ok(dhc_html)], SIS_SSO: [ok()], SIS_USER_INFO: [ok(sis_json)],
+    })
+    results = [client.authenticate("21011234", "pw", include_extra=True), client.authenticate_dhc("21011234", "pw"),
+               client.authenticate_sis("21011234", "pw", include_extra=True)]
+
+    for result in results:
+        for value in (result.student_id, result.name, getattr(result, "email", None), getattr(result, "phone_number", None),
+                      getattr(result, "english_name", None), "classic_reading", "extra"):
+            assert not value or value not in repr(result)

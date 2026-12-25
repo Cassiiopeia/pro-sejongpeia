@@ -12,6 +12,7 @@ export type { HttpResponse, RequestOptions } from './common/transport.js';
 export type * from './auth/models.js';
 export { SejongPublicData, type SejongPublicDataOptions } from './publicData/client.js';
 export type * from './publicData/models.js';
+export type * from './publicData/queries.js';
 export { VERSION } from './common/version.js';
 
 const defaultClient = new SejongAuthClient();

@@ -47,7 +47,7 @@ public class SejongSisParser {
 
   /** JSON에서 학교 제공 코드·구분과 extra 파싱 (코드는 데이터셋 순서로 처음 찾은 값, 없으면 빈 문자열) */
   public SejongSisSchoolFields parseSchoolFields(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     return new SejongSisSchoolFields(
         findCode(root, DEPARTMENT_CODE_KEYS), findCode(root, List.of("ORGN_CLSF_CD")), findCode(root, List.of("STATUS_DIV_CD")),
         findCode(root, List.of("USER_CLSF_CD")), findCode(root, List.of("USER_CLSF_L_CD")), findCode(root, List.of("USER_CLSF_M_CD")),
@@ -60,11 +60,8 @@ public class SejongSisParser {
    * JSON에서 요청 실행 파라미터 원천값 파싱 (하나라도 비면 PARSE_ERROR)
    */
   public SisRunValues parseRunValues(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode userInfo = root.path("dm_UserInfo");
-    if (userInfo.isMissingNode()) {
-      throw new SejongAuthException(SejongAuthErrorCode.PARSE_ERROR, "dm_UserInfo field not found");
-    }
     String loginDate = getTextValue(root.path("dm_UserInfoGam"), "LOGIN_DT").trim();
     if (loginDate.isEmpty()) {
       loginDate = getTextValue(root.path("dm_UserInfoSch"), "LOGIN_DT").trim();
@@ -173,7 +170,7 @@ public class SejongSisParser {
 
   /** JSON에서 학과명 파싱 */
   public String parseMajor(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfoGam = root.path("dm_UserInfoGam");
     JsonNode dmUserInfoSch = root.path("dm_UserInfoSch");
 
@@ -186,13 +183,9 @@ public class SejongSisParser {
 
   /** JSON에서 학번 파싱 */
   public String parseStudentId(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfo = root.path("dm_UserInfo");
 
-    if (dmUserInfo.isMissingNode()) {
-      throw new SejongAuthException(SejongAuthErrorCode.PARSE_ERROR,
-          "dm_UserInfo field not found");
-    }
 
     String studentId = getTextValue(dmUserInfo, "INTG_USR_NO");
     return CommonUtil.defaultIfBlank(studentId, "");
@@ -200,7 +193,7 @@ public class SejongSisParser {
 
   /** JSON에서 이름 파싱 */
   public String parseName(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfo = root.path("dm_UserInfo");
 
     String name = getTextValue(dmUserInfo, "INTG_USR_NM");
@@ -209,7 +202,7 @@ public class SejongSisParser {
 
   /** JSON에서 이메일 파싱 */
   public String parseEmail(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfoGam = root.path("dm_UserInfoGam");
     String email = getTextValue(dmUserInfoGam, "USER_EMAIL");
     return CommonUtil.defaultIfBlank(email, "");
@@ -217,7 +210,7 @@ public class SejongSisParser {
 
   /** JSON에서 전화번호 파싱 */
   public String parsePhoneNumber(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfoGam = root.path("dm_UserInfoGam");
     String phoneNumber = buildPhoneNumber(dmUserInfoGam);
     return CommonUtil.defaultIfBlank(phoneNumber, "");
@@ -225,7 +218,7 @@ public class SejongSisParser {
 
   /** JSON에서 영어 이름 파싱 */
   public String parseEnglishName(String json) {
-    JsonNode root = readRoot(json);
+    JsonNode root = readUserInfoRoot(json);
     JsonNode dmUserInfo = root.path("dm_UserInfo");
     JsonNode dmUserInfoSch = root.path("dm_UserInfoSch");
 
@@ -238,8 +231,17 @@ public class SejongSisParser {
 
   /** JSON에서 사용자 구분 파싱 (dm_UserInfoSch.USER_CLSF_CD_NM, 예: 학부생) */
   public String parseUserCategory(String json) {
-    JsonNode dmUserInfoSch = readRoot(json).path("dm_UserInfoSch");
+    JsonNode dmUserInfoSch = readUserInfoRoot(json).path("dm_UserInfoSch");
     return CommonUtil.defaultIfBlank(getTextValue(dmUserInfoSch, "USER_CLSF_CD_NM"), "");
+  }
+
+  /** initUserInfo JSON > 루트 노드 (dm_UserInfo 가 객체가 아니면 PARSE_ERROR) */
+  private JsonNode readUserInfoRoot(String json) {
+    JsonNode root = readRoot(json);
+    if (!root.path("dm_UserInfo").isObject()) {
+      throw new SejongAuthException(SejongAuthErrorCode.PARSE_ERROR, "dm_UserInfo field not found");
+    }
+    return root;
   }
 
   /**

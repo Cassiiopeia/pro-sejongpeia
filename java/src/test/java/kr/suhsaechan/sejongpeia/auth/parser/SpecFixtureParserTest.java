@@ -1,6 +1,7 @@
 package kr.suhsaechan.sejongpeia.auth.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import kr.suhsaechan.sejongpeia.auth.model.SejongClassicReading;
 import kr.suhsaechan.sejongpeia.auth.model.SejongStudentInfo;
+import kr.suhsaechan.sejongpeia.common.exception.SejongAuthException;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -56,6 +58,20 @@ class SpecFixtureParserTest {
     ObjectNode actualNode = objectMapper.valueToTree(actual);
     actualNode.setAll((ObjectNode) objectMapper.valueToTree(parser.parseSchoolFields(json)));
     assertEquals(expected, actualNode);
+  }
+
+  @Test
+  void shared_answer_cases_for_tables_and_sis_json() throws Exception {
+    JsonNode cases = objectMapper.readTree(readFixture("answer_cases.json"));
+
+    SejongClassicReading reading = new SejongClassicReadingParser().parse(cases.at("/emptyCell/html").asText());
+    assertEquals(cases.at("/emptyCell/examRecords"), objectMapper.valueToTree(reading.getExamRecords()));
+    for (JsonNode body : cases.at("/sisWithoutUserInfo/bodies")) {
+      SejongSisParser parser = new SejongSisParser();
+      SejongAuthException error = assertThrows(SejongAuthException.class, () -> parser.parseStudentId(body.asText()));
+      assertEquals(cases.at("/sisWithoutUserInfo/error").asText(), error.getErrorCode().name());
+      assertThrows(SejongAuthException.class, () -> parser.parseEmail(body.asText()));
+    }
   }
 
   private String readFixture(String fileName) throws Exception {

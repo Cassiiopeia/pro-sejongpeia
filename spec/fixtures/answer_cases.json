@@ -1,0 +1,29 @@
+{
+  "$comment": "Cases where the three languages must answer the same way (synthetic data)",
+  "emptyCell": {
+    "html": "<div class=\"b-con-box\"><h4 class=\"b-h4-tit01\">인증 시험 현황</h4><table class=\"b-board-table\"><tbody><tr><td>2026-1</td><td>동양의 역사와 사상</td><td>논어</td><td>2026-04-01</td><td></td><td>합격</td></tr></tbody></table></div>",
+    "examRecords": [
+      {
+        "semester": "2026-1",
+        "area": "동양의 역사와 사상",
+        "bookTitle": "논어",
+        "examDate": "2026-04-01",
+        "score": "",
+        "passStatus": "합격"
+      }
+    ]
+  },
+  "sisWithoutUserInfo": {
+    "bodies": [
+      "{}",
+      "{\"dm_UserInfo\": null}"
+    ],
+    "error": "PARSE_ERROR"
+  },
+  "emptyBody": {
+    "error": "DATA_FETCH_FAILED"
+  },
+  "cutOffResponse": {
+    "error": "CONNECTION_FAILED"
+  }
+}
