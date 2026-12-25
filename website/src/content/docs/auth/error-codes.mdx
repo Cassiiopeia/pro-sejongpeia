@@ -17,7 +17,7 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 | 코드 | 의미 | 주로 이럴 때 |
 |---|---|---|
-| `INVALID_INPUT` | 학번이나 비밀번호가 비었음 | 네트워크 호출 전에 거절. 학사 업무 기간의 연도·월 형식 오류도 포함 |
+| `INVALID_INPUT` | 입력값이 잘못됨: 빈 학번·비밀번호 | 네트워크 호출 전에 거절. 학사 업무 기간의 연도·월 형식 오류, 학생 세션 `request` 의 `sejong.ac.kr` `https` 가 아닌 주소, `curriculum_courses` 의 빈 학과 코드·과목 번호, `graduate_calendar` 의 잘못된 사이트 id, `cafeteria_places` 의 `max_place_id` 가 1~50 정수가 아님, Node 에서 조회 객체 누락·`null` 도 포함 |
 | `AUTHENTICATION_FAILED` | 학번 또는 비밀번호가 일치하지 않음 | 포털 판정 `erridpwd`/`Error`. 보조로 DHC 401, SIS의 로그아웃 오류 |
 | `ACCOUNT_LOCKED` | 비밀번호를 여러 번 틀려 포털이 계정을 잠금 | 포털 판정 `pwdNeedChg` |
 | `ACCOUNT_UNAVAILABLE` | 포털 계정으로 로그인할 수 없음 | 사용 기간 종료(`invalidDt`) 또는 관리자 차단(`invalid`) |
