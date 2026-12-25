@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-25T02:26:02Z",
-    "currentVersion": "1.2.116",
+    "lastUpdated": "2026-12-25T07:30:21Z",
+    "currentVersion": "1.2.119",
     "projectType": "spring",
-    "totalReleases": 38,
+    "totalReleases": 39,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,41 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.119",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 250,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **New Features**\n\n  * Student session: `openSession` / `open_session` signs in to the portal once and the same session serves the verification calls, the business periods, the SIS sign-on and your own requests to `sejong.ac.kr` (#240).\n\n* **Bug Fixes**\n\n  * Python: printing an authentication result no longer shows student id, name, email, phone number or other personal fields (#248).\n  * Java keeps classic reading rows with an empty cell, reports a missing `dm_UserInfo` as `PARSE_ERROR` and an empty `200` body as `DATA_FETCH_FAILED`; Python turns a cut-off response into `SejongAuthError` (#248).\n  * Numbers from the school text are read by one rule in Java, Python and Node.js (#217).\n\n* **Improvements**\n\n  * Node.js: the public data query types can be imported from the package (#248).",
+      "parsed_changes": {
+        "new_features": {
+          "title": "New Features",
+          "items": [
+            "Student session: `openSession` / `open_session` signs in to the portal once and the same session serves the verification calls, the business periods, the SIS sign-on and your own requests to `sejong.ac.kr` (#240)."
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "Python: printing an authentication result no longer shows student id, name, email, phone number or other personal fields (#248).",
+            "Java keeps classic reading rows with an empty cell, reports a missing `dm_UserInfo` as `PARSE_ERROR` and an empty `200` body as `DATA_FETCH_FAILED`; Python turns a cut-off response into `SejongAuthError` (#248).",
+            "Numbers from the school text are read by one rule in Java, Python and Node.js (#217)."
+          ]
+        },
+        "improvements": {
+          "title": "Improvements",
+          "items": [
+            "Node.js: the public data query types can be imported from the package (#248)."
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.116",
       "project_type": "spring",

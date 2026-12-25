@@ -1,7 +1,24 @@
 # Changelog
 
-**Current version:** 1.2.116  
-**Last updated:** 2026-12-25T02:26:02Z  
+**Current version:** 1.2.119  
+**Last updated:** 2026-12-25T07:30:21Z  
+
+---
+
+## [1.2.119] - 2026-12-25
+
+**PR:** #250  
+
+**New Features**
+- Student session: `openSession` / `open_session` signs in to the portal once and the same session serves the verification calls, the business periods, the SIS sign-on and your own requests to `sejong.ac.kr` (#240).
+
+**Bug Fixes**
+- Python: printing an authentication result no longer shows student id, name, email, phone number or other personal fields (#248).
+- Java keeps classic reading rows with an empty cell, reports a missing `dm_UserInfo` as `PARSE_ERROR` and an empty `200` body as `DATA_FETCH_FAILED`; Python turns a cut-off response into `SejongAuthError` (#248).
+- Numbers from the school text are read by one rule in Java, Python and Node.js (#217).
+
+**Improvements**
+- Node.js: the public data query types can be imported from the package (#248).
 
 ---
 
