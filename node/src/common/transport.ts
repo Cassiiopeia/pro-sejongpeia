@@ -35,7 +35,7 @@ export class TimeoutError extends Error {
 interface StoredCookie { value: string; domain: string; isHostOnly: boolean; path: string }
 
 /** 최소 쿠키 저장소: Domain·Path 속성 반영, 만료는 인증 1회 안에서 무시 */
-class CookieJar {
+export class CookieJar {
   private readonly cookies = new Map<string, StoredCookie>();
 
   store(setCookieHeaders: string[] | undefined, requestUrl: URL): void {
