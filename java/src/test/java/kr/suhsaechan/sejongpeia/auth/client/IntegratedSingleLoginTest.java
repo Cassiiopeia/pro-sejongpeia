@@ -2,6 +2,7 @@ package kr.suhsaechan.sejongpeia.auth.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,8 +15,11 @@ import kr.suhsaechan.sejongpeia.auth.model.SejongAuthResult;
 import kr.suhsaechan.sejongpeia.auth.parser.SejongClassicReadingParser;
 import kr.suhsaechan.sejongpeia.auth.parser.SejongSisParser;
 import kr.suhsaechan.sejongpeia.auth.parser.SejongStudentInfoParser;
+import kr.suhsaechan.sejongpeia.auth.service.SejongStudentSession;
 import kr.suhsaechan.sejongpeia.auth.service.SuhSejongAuthEngine;
 import kr.suhsaechan.sejongpeia.common.config.SejongAuthProperties;
+import kr.suhsaechan.sejongpeia.common.exception.SejongAuthErrorCode;
+import kr.suhsaechan.sejongpeia.common.exception.SejongAuthException;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Protocol;
@@ -61,6 +65,28 @@ class IntegratedSingleLoginTest {
     assertNull(result.getEmail());
     assertNull(result.getPhoneNumber());
     assertNull(result.getUserCategory());
+  }
+
+  @Test
+  void 세션_하나로_검증과_직접요청을_해도_로그인은_한번() throws Exception {
+    SejongStudentSession session = createEngine(200).openSession("21011234", "password");
+
+    assertEquals("21011234", session.authenticateWithDHC().getStudentId());
+    assertEquals("21011234", session.authenticateWithSIS().getStudentId());
+    assertEquals(readFixture("sis_user_info.json"), session.signOnSis());
+    assertEquals(200, session.request("GET", "https://sjpt.sejong.ac.kr/own", null, null).status());
+    assertEquals(1, portalLoginCount.get());
+  }
+
+  @Test
+  void 세션_요청은_학교_https_주소만_받는다() throws Exception {
+    SejongStudentSession session = createEngine(200).openSession("21011234", "password");
+
+    for (String url : new String[] {"http://sjpt.sejong.ac.kr/own", "https://evil.example/own",
+        "https://sejong.ac.kr.evil.example/", "https://sjpt.sejong.ac.kr@evil.example/"}) {
+      SejongAuthException error = assertThrows(SejongAuthException.class, () -> session.request("GET", url, null, null));
+      assertEquals(SejongAuthErrorCode.INVALID_INPUT, error.getErrorCode());
+    }
   }
 
   // 가짜 포털: 로그인 OK > classic SSO·고전독서 페이지 > sjpt SSO·initUserInfo (sisStatusCode)

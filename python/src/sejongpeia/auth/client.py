@@ -18,6 +18,7 @@ from .parsers import (
     parse_sis_business_periods, parse_sis_run_values, parse_sis_screen_login_date, parse_sis_user_info, parse_student_info,
 )
 from .portal_main_parser import parse_parent_unit_name
+from .session import SejongStudentSession
 
 # 라이브러리 로거: 출력 방식은 사용하는 앱이 설정
 LOGGER = logging.getLogger("sejongpeia")
@@ -72,7 +73,7 @@ def _sis_code_values_of(user_info, include_extra: bool) -> dict:
 
 
 class SejongAuthClient:
-    """세종대 포털 인증 클라이언트: 통합·DHC·SIS 인증, SIS 학사 업무 기간 조회
+    """세종대 포털 인증 클라이언트: 통합·DHC·SIS 인증, 학생 세션, SIS 학사 업무 기간 조회
     입력 검증 > 포털 로그인(재시도) > SSO > 데이터 조회 > 파싱 (흐름: spec/PORTAL_FLOW.md), 서버에서만 호출
     """
 
@@ -90,6 +91,17 @@ class SejongAuthClient:
         self._validate_credentials(student_id, password)
         session = self._session_factory()
         self._login(session, student_id, password, CLASSIC_RETURN_URL)
+        return self._authenticate_with_session(session, include_raw, include_extra)
+
+    def open_session(self, student_id: str, password: str) -> SejongStudentSession:
+        """포털 로그인 1회 > 여러 조회를 이어 하는 학생 세션 (학생 1명·흐름 1개용, 저장·스레드 공유 금지)"""
+        self._validate_credentials(student_id, password)
+        session = self._session_factory()
+        self._login(session, student_id, password, CLASSIC_RETURN_URL)
+        return SejongStudentSession(self, session)
+
+    def _authenticate_with_session(self, session, include_raw: bool, include_extra: bool) -> SejongAuthResult:
+        """로그인된 세션 > DHC > SIS 연락처 > 포털 메인 상위 소속"""
         dhc_result = self._fetch_dhc_with_session(session, should_include_raw_html=include_raw)
 
         email = phone_number = english_name = user_category = sis_json = None
@@ -121,7 +133,11 @@ class SejongAuthClient:
                          include_extra: bool = False) -> SejongSisAuthResult:
         """SIS 인증: 학생 정보 + 연락처 + 학교 제공 코드 (grade·status 는 빈 문자열)"""
         self._validate_credentials(student_id, password)
-        json_text = self._fetch_sis_json(student_id, password)
+        return self._sis_result_of(self._fetch_sis_json(student_id, password), include_raw, include_extra)
+
+    @staticmethod
+    def _sis_result_of(json_text: str, include_raw: bool, include_extra: bool) -> SejongSisAuthResult:
+        """initUserInfo JSON > SIS 결과"""
         user_info = parse_sis_user_info(json_text)
         return SejongSisAuthResult(
             success=True, student_id=user_info.student_id, name=user_info.name, major=user_info.major,
@@ -137,6 +153,10 @@ class SejongAuthClient:
         year_text, month_text = self._validate_business_period_filter(year, month)
         session = self._session_factory()
         self._login(session, student_id, password, SIS_RETURN_URL)
+        return self._business_periods_with_session(session, year_text, month_text)
+
+    def _business_periods_with_session(self, session, year_text: str, month_text: str) -> List[SisBusinessPeriod]:
+        """로그인된 세션 > SIS 사용자 정보 > 메뉴 목록 > 화면 열기 > 목록"""
         user_info_json = self._fetch_sis_json_with_session(session)
         user_info, run_values = parse_sis_user_info(user_info_json), parse_sis_run_values(user_info_json)
         if not (user_info.organization_classification_code and user_info.user_classification_middle_code

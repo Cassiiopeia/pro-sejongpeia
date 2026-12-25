@@ -172,6 +172,8 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 > [!WARNING]
 > The portal locks an account after several wrong passwords. The library never retries a rejected login, but if anyone can type a student ID into your service, **limit failed attempts per student ID yourself**. A locked account is only unlocked by [resetting the password at the portal](https://portal.sejong.ac.kr/jsp/inquiry/pwinquiry.jsp).
 
+To read more of the same student without a second login, open a session with `openSession` (Python `open_session`): [student session](https://cassiiopeia.github.io/pro-sejongpeia/en/auth/methods/).
+
 You can also try student login in the browser first.
 
 <p align="center">

@@ -412,6 +412,60 @@
         "en": "Flow: portal login > SIS user info > menu list > open the screen > list. A failed request raises without retry; an ended session or a failed lookup also raises SejongAuthError"
       },
       "docs": "auth/business-periods/"
+    },
+    {
+      "id": "open_session",
+      "group": "auth",
+      "requiresLogin": true,
+      "names": {
+        "python": "open_session",
+        "node": "openSession",
+        "java": [
+          "openSession"
+        ]
+      },
+      "nodeStyle": "positional",
+      "javaSignatures": [
+        "openSession(String studentId, String password)"
+      ],
+      "summary": {
+        "ko": "포털 로그인 1회로 학생 세션 열기: 검증 메서드와 직접 요청이 로그인을 함께 사용",
+        "en": "Opens a student session with one portal login, shared by the verification methods and your own requests"
+      },
+      "parameters": [
+        {
+          "name": "student_id",
+          "type": "string",
+          "required": true,
+          "description": {
+            "ko": "학번",
+            "en": "Student id"
+          }
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true,
+          "description": {
+            "ko": "포털 비밀번호 (저장·로그 금지)",
+            "en": "Portal password (never store or log)"
+          }
+        }
+      ],
+      "returns": {
+        "model": "SejongStudentSession",
+        "isList": false
+      },
+      "invalidInput": {
+        "ko": "빈 학번이나 빈 비밀번호는 네트워크 호출 전에 INVALID_INPUT",
+        "en": "A blank student id or password gives INVALID_INPUT before any network call"
+      },
+      "docs": "auth/methods/",
+      "requestCount": "portal login once; each call on the session then makes its own requests without signing in again",
+      "notes": {
+        "ko": "세션은 학생 1명·흐름 1개용: 저장하거나 스레드·사용자 사이에 공유하지 않음. 직접 요청은 sejong.ac.kr 의 https 주소만 (그 외 INVALID_INPUT)",
+        "en": "One student, one flow: never store a session or share it between threads or users. Own requests accept only https URLs on sejong.ac.kr (anything else is INVALID_INPUT)"
+      }
     }
   ]
 }
