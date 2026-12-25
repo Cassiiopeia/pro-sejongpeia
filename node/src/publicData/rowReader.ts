@@ -13,13 +13,23 @@ export const toText = (value: unknown): string => {
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 };
 
-// 학교 값 > 숫자 (비었거나 숫자가 아니면 0)
+// 전체가 숫자인 글자만 (앞뒤 ASCII 공백 허용), 세 언어 같은 규칙
+const NUMBER_PATTERN = /^[ \t\r\n]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\r\n]*$/;
+const COUNT_MIN = -2147483648;
+const COUNT_MAX = 2147483647;
+
+// 학교 값 > 숫자 (전체가 유한한 숫자가 아니면 0)
 export const toNumber = (value: unknown): number => {
-  const parsed = typeof value === 'number' ? value : Number.parseFloat(toText(value));
+  const text = toText(value);
+  const parsed = NUMBER_PATTERN.test(text) ? Number(text) : 0;
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-export const toCount = (value: unknown): number => Number.parseInt(toText(value), 10) || 0;
+// 학교 값 > 정수 (소수점 아래 버림, 32비트 정수를 넘으면 0)
+export const toCount = (value: unknown): number => {
+  const whole = Math.trunc(toNumber(value));
+  return whole >= COUNT_MIN && whole <= COUNT_MAX ? whole || 0 : 0;
+};
 
 // 매핑에 쓰지 않은 필드를 원문 문자열로 (빈 값과 제외 목록 필드는 뺌)
 export function extraOf(row: SchoolRow, usedKeys: string[]): ExtraFields {

@@ -59,6 +59,18 @@ class SejongPublicDataTest {
     }
   }
 
+  @Test
+  void 학교_숫자_글자는_세_언어가_같게_읽는다() {
+    String[] texts = {"12abc", "1e3", "Infinity", "1e10", "NaN", " 12.9 "};
+    int[] counts = {0, 1000, 0, 0, 0, 12};
+    double[] decimals = {0, 1000, 0, 1e10, 0, 12.9};
+    for (int index = 0; index < texts.length; index++) {
+      JsonNode row = plainMapper.createObjectNode().put("value", texts[index]);
+      assertEquals(counts[index], PublicDataRowReader.integer(row, "value"), texts[index]);
+      assertEquals(decimals[index], PublicDataRowReader.decimal(row, "value"), texts[index]);
+    }
+  }
+
   @BeforeEach
   void setUp() throws Exception {
     expected = plainMapper.readTree(readFixture("expected_public_data.json"));
