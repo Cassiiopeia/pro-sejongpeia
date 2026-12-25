@@ -96,7 +96,7 @@ All languages raise one error type carrying `code` (string, Java enum name) and 
 
 | Code | Meaning |
 |---|---|
-| `INVALID_INPUT` | Student ID or password is blank |
+| `INVALID_INPUT` | Blank student ID or password; business periods with a year that is not 4 digits or a month that is not 1-12 or empty; a session request to a URL that is not `https` on `sejong.ac.kr`; `curriculum_courses` with a blank department code or course number; `graduate_calendar` with a malformed site id; `cafeteria_places` with `max_place_id` outside 1-50 or not an integer; in Node, a missing or `null` query object |
 | `AUTHENTICATION_FAILED` | Wrong student ID or password (portal login `erridpwd`/`Error`; fallback DHC 401, SIS 200 with `_SUBMIT_ERROR_` LOGOUT) |
 | `CONNECTION_FAILED` | Network error, or login retries exhausted |
 | `CONNECTION_TIMEOUT` | Timed out on the last login attempt |

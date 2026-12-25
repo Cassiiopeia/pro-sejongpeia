@@ -17,7 +17,7 @@ Every language throws one error type that carries a `code`. The message is in En
 
 | Code | Meaning | Typical cause |
 |---|---|---|
-| `INVALID_INPUT` | Student ID or password is blank | Rejected before any network call. Also a malformed year or month for business periods |
+| `INVALID_INPUT` | Invalid input: blank student ID or password | Rejected before any network call. Also a malformed year or month for business periods, a student session `request` to a URL that is not `https` on `sejong.ac.kr`, a blank department code or course number for `curriculum_courses`, a malformed site id for `graduate_calendar`, a `max_place_id` for `cafeteria_places` that is not an integer from 1 to 50, and in Node a missing or `null` query object |
 | `AUTHENTICATION_FAILED` | Wrong student ID or password | Portal verdict `erridpwd`/`Error`. As a fallback, DHC 401 or the SIS logout error |
 | `ACCOUNT_LOCKED` | The portal locked the account after repeated wrong passwords | Portal verdict `pwdNeedChg` |
 | `ACCOUNT_UNAVAILABLE` | The portal account cannot sign in | Use period ended (`invalidDt`) or blocked by the administrator (`invalid`) |
