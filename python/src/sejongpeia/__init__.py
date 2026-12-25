@@ -6,6 +6,7 @@
 from typing import List, Union
 
 from .auth.client import SejongAuthClient
+from .auth.session import SejongStudentSession
 from .auth.models import (
     ClassicCertification,
     ClassicContestRecord,
@@ -18,6 +19,7 @@ from .auth.models import (
     SisBusinessPeriod,
 )
 from .common.errors import ErrorCode, SejongAuthError
+from .common.transport import HttpResponse
 from .common.version import __version__
 from .public_data.client import SejongPublicData
 from .public_data.models import (
@@ -32,6 +34,11 @@ _default_client = SejongAuthClient()
 def authenticate(student_id: str, password: str, include_raw: bool = False, include_extra: bool = False) -> SejongAuthResult:
     """통합 인증 (기본 설정: 10초, 재시도 3회, 인증서 검증): SejongAuthClient.authenticate 와 같음"""
     return _default_client.authenticate(student_id, password, include_raw=include_raw, include_extra=include_extra)
+
+
+def open_session(student_id: str, password: str) -> SejongStudentSession:
+    """포털 로그인 1회 > 학생 세션 (SejongAuthClient.open_session 과 같음)"""
+    return _default_client.open_session(student_id, password)
 
 
 def fetch_sis_business_periods(
@@ -54,6 +61,7 @@ def authenticate_sis(student_id: str, password: str, include_raw: bool = False, 
 __all__ = [
     "authenticate", "authenticate_dhc", "authenticate_sis", "fetch_sis_business_periods", "SisBusinessPeriod", "SejongAuthClient",
     "SejongAuthError", "ErrorCode",
+    "open_session", "SejongStudentSession", "HttpResponse",
     "SejongAuthResult", "SejongDhcAuthResult", "SejongSisAuthResult", "SejongClassicReading",
     "ClassicCertification", "ClassicExamRecord", "ClassicSubjectRecord", "ClassicContestRecord",
     "SejongPublicData", "OrganizationCategory", "Term", "Department", "CourseType", "SelectiveDomain", "Lecture",

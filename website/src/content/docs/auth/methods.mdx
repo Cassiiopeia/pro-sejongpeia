@@ -95,6 +95,54 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
   </TabItem>
 </Tabs>
 
+## 로그인 1회로 이어서 조회 (학생 세션)
+
+`openSession`(Python `open_session`)은 포털에 한 번 로그인한 세션을 돌려줍니다. 검증한 뒤 같은 학생의 다른 화면을 읽어야 할 때 다시 로그인하지 않습니다.
+
+| 세션에서 | Java | Python | Node.js |
+|---|---|---|---|
+| 통합·DHC·SIS 인증 | `authenticate`, `authenticateWithDHC`, `authenticateWithSIS` | `authenticate`, `authenticate_dhc`, `authenticate_sis` | `authenticate`, `authenticateDhc`, `authenticateSis` |
+| 학사 업무 기간 | `fetchSisBusinessPeriods(year, month)` | `fetch_sis_business_periods(year, month="")` | `fetchSisBusinessPeriods({ year, month })` |
+| SIS SSO 로그온 (initUserInfo 원문) | `signOnSis()` | `sign_on_sis()` | `signOnSis()` |
+| 직접 요청 | `request(method, url, body, headers)` | `request(method, url, data=None, headers=None)` | `request(method, url, { body, headers })` |
+
+<Tabs syncKey="language">
+  <TabItem label="Java">
+    ```java
+    SejongStudentSession session = sejongAuthEngine.openSession(studentId, password);
+    SejongAuthResult result = session.authenticate();
+    session.signOnSis();
+    SejongSessionResponse page = session.request("GET", "https://sjpt.sejong.ac.kr/...", null, null);
+    ```
+  </TabItem>
+  <TabItem label="Python">
+    ```python
+    from sejongpeia import open_session
+
+    session = open_session(student_id, password)
+    result = session.authenticate()
+    session.sign_on_sis()
+    page = session.request("GET", "https://sjpt.sejong.ac.kr/...")
+    ```
+  </TabItem>
+  <TabItem label="Node.js">
+    ```javascript
+    import { openSession } from 'pro-sejongpeia';
+
+    const session = await openSession(studentId, password);
+    const result = await session.authenticate();
+    await session.signOnSis();
+    const page = await session.request('GET', 'https://sjpt.sejong.ac.kr/...');
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution">
+세션은 학생 1명의 흐름 1개에서만 쓰고 버리세요. 저장하거나 캐시하지 말고, 사용자·요청·스레드 사이에 공유하지 마세요. 수명은 학교 서버가 정하며 라이브러리는 연장하지 않습니다. 만료되면 그 단계의 오류가 나므로 새 세션을 여세요. `signOnSis`의 원문에는 세션 값과 개인정보가 있으니 로그에 남기지 마세요.
+</Aside>
+
+`request`는 `sejong.ac.kr`의 `https` 주소만 받고(그 외 `INVALID_INPUT`), 재시도하지 않으며 4xx·5xx도 응답으로 돌려줍니다. 비밀번호는 세션에 남지 않습니다.
+
 ## 이어서 보기
 
 - [학생 인증 붙이기](../../guides/student-verification/): 동아리 가입 예시

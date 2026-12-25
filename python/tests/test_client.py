@@ -90,3 +90,34 @@ def test_locked_account_raises_account_locked_without_retry():
 
     assert error.value.code == ErrorCode.ACCOUNT_LOCKED
     assert sessions[0].requested_urls == [LOGIN]
+
+
+def test_open_session_logs_in_once_for_verification_and_own_request(dhc_html, sis_json):
+    client, sessions = client_with({
+        LOGIN: [ok()], CLASSIC_SSO: [ok()], CLASSIC_STATUS: [ok(dhc_html)],
+        SIS_SSO: [ok()], SIS_USER_INFO: [ok(sis_json)], "https://sjpt.sejong.ac.kr/own": [ok("mine")],
+    })
+
+    session = client.open_session("21011234", "pw")
+    assert session.authenticate_dhc().name == "홍길동"
+    assert session.authenticate_sis().phone_number == "010-1234-5678"
+    assert session.sign_on_sis() == sis_json
+    assert session.request("get", "https://sjpt.sejong.ac.kr/own").text() == "mine"
+
+    assert len(sessions) == 1
+    assert sessions[0].requested_urls.count(LOGIN) == 1
+
+
+@pytest.mark.parametrize("url", [
+    "http://sjpt.sejong.ac.kr/own", "https://evil.example/own", "https://sejong.ac.kr.evil.example/",
+    "https://sjpt.sejong.ac.kr@evil.example/",
+])
+def test_session_request_rejects_addresses_outside_the_school(url):
+    client, sessions = client_with({LOGIN: [ok()]})
+    session = client.open_session("21011234", "pw")
+
+    with pytest.raises(SejongAuthError) as error:
+        session.request("GET", url)
+
+    assert error.value.code == ErrorCode.INVALID_INPUT
+    assert sessions[0].requested_urls == [LOGIN]

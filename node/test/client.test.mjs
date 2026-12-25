@@ -64,3 +64,27 @@ test('lockedAccountRaisesAccountLockedWithoutRetry', async () => {
   await rejectsWithCode(client.authenticateSis('21011234', 'pw'), ErrorCode.ACCOUNT_LOCKED);
   assert.deepEqual(sessions[0].requestedUrls, [LOGIN]);
 });
+
+test('openSessionLogsInOnceForVerificationAndOwnRequest', async () => {
+  const { client, sessions } = clientWith({
+    [LOGIN]: [ok()], [CLASSIC_SSO]: [ok()], [CLASSIC_STATUS]: [ok(dhcHtml)], [SIS_SSO]: [ok()], [SIS_USER_INFO]: [ok(sisJson)],
+    'https://sjpt.sejong.ac.kr/own': [ok('mine')],
+  });
+  const session = await client.openSession('21011234', 'pw');
+  assert.equal((await session.authenticateDhc()).name, '홍길동');
+  assert.equal((await session.authenticateSis()).phoneNumber, '010-1234-5678');
+  assert.equal(await session.signOnSis(), sisJson);
+  assert.equal((await session.request('get', 'https://sjpt.sejong.ac.kr/own')).body.toString('utf8'), 'mine');
+  assert.equal(sessions.length, 1);
+  assert.equal(sessions[0].requestedUrls.filter((url) => url === LOGIN).length, 1);
+});
+
+test('sessionRequestRejectsAddressesOutsideTheSchool', async () => {
+  const { client, sessions } = clientWith({ [LOGIN]: [ok()] });
+  const session = await client.openSession('21011234', 'pw');
+  for (const url of ['http://sjpt.sejong.ac.kr/own', 'https://evil.example/own', 'https://sejong.ac.kr.evil.example/',
+    'https://sjpt.sejong.ac.kr@evil.example/']) {
+    await rejectsWithCode(session.request('GET', url), ErrorCode.INVALID_INPUT);
+  }
+  assert.deepEqual(sessions[0].requestedUrls, [LOGIN]);
+});

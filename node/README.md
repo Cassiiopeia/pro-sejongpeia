@@ -75,6 +75,8 @@ try {
 
 로그인 결과에는 고전독서 학기 3개(`completedSemesters`, `certifiedSemesters`, `certificationStatus`), 사용자 구분(`userCategory`), 학과의 상위 소속 이름(`parentUnitName`)도 포함됩니다.
 
+로그인 1회로 이어서 조회하려면 `const session = await openSession(id, pw)` 뒤에 `session.authenticate()`, `session.signOnSis()`, `session.request(method, url)` 를 씁니다. 세션은 학생 1명의 흐름 1개용이며 저장하거나 공유하지 않습니다.
+
 ## 전부 지원합니다
 
 Java·Python·Node가 **같은 기능, 같은 결과**를 줍니다. 로그인 없이 쓰는 학교 공개 데이터까지 모두 이 패키지 하나로 됩니다. 한눈에 보는 [전체 기능표](https://github.com/Cassiiopeia/pro-sejongpeia/blob/main/README.ko.md#무엇을-해-주나요)는 루트 README에 있습니다.

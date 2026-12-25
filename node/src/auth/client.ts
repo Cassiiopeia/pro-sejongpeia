@@ -4,6 +4,7 @@ import type { RawOption, SejongAuthResult, SejongSisSchoolCodes, SejongSisUserIn
 import {
   SIS_CODE_KEYS_BY_FIELD, parseSisBusinessPeriods, parseSisRunValues, parseSisScreenLoginDate, ensurePortalLoginAccepted, ensureSisLoggedIn, parseClassicReading, parseSisUserInfo, parseStudentInfo } from './parsers.js';
 import { parseParentUnitName } from './portalMainParser.js';
+import { SejongStudentSession } from './session.js';
 import { NodeHttpsSession, TimeoutError, USER_AGENT, type HttpResponse, type RequestOptions, type Session } from '../common/transport.js';
 
 export const PORTAL_LOGIN_URL = 'https://portal.sejong.ac.kr/jsp/login/login_action.jsp';
@@ -63,7 +64,7 @@ function sisSchoolCodesOf(userInfo: SejongSisUserInfo, includeExtra: boolean) {
   return { ...codeByField, extra: includeExtra ? { ...userInfo.extra } : null };
 }
 
-/** 세종대 포털 인증 클라이언트: 통합·DHC·SIS 인증, SIS 학사 업무 기간 조회 */
+/** 세종대 포털 인증 클라이언트: 통합·DHC·SIS 인증, 학생 세션, SIS 학사 업무 기간 조회 */
 export class SejongAuthClient {
   readonly timeoutSeconds: number;
   readonly maxRetry: number;
@@ -82,6 +83,30 @@ export class SejongAuthClient {
     validateCredentials(studentId, password);
     const session = this.sessionFactory();
     await this.login(session, studentId, password, CLASSIC_RETURN_URL);
+    return this.authenticateWithSession(session, includeRaw, includeExtra);
+  }
+
+  /** 포털 로그인 1회 > 여러 조회를 이어 하는 학생 세션 (학생 1명·흐름 1개용, 저장·공유 금지) */
+  async openSession(studentId: string, password: string): Promise<SejongStudentSession> {
+    validateCredentials(studentId, password);
+    const session = this.sessionFactory();
+    await this.login(session, studentId, password, CLASSIC_RETURN_URL);
+    return new SejongStudentSession({
+      authenticate: ({ includeRaw = false, includeExtra = false }) => this.authenticateWithSession(session, includeRaw, includeExtra),
+      authenticateDhc: ({ includeRaw = false }) => this.fetchDhcWithSession(session, includeRaw),
+      authenticateSis: async ({ includeRaw = false, includeExtra = false }) =>
+        sisResultOf(await this.fetchSisJsonWithSession(session), includeRaw, includeExtra),
+      fetchSisBusinessPeriods: async (query) => {
+        const { yearText, monthText } = validateBusinessPeriodFilter(query);
+        return this.businessPeriodsWithSession(session, yearText, monthText);
+      },
+      signOnSis: () => this.fetchSisJsonWithSession(session),
+      request: (method, url, options) => call(session, method, url, options),
+    });
+  }
+
+  /** 로그인된 세션 > DHC > SIS 연락처 > 포털 메인 상위 소속 */
+  private async authenticateWithSession(session: Session, includeRaw: boolean, includeExtra: boolean): Promise<SejongAuthResult> {
     const dhcResult = await this.fetchDhcWithSession(session, includeRaw);
 
     let contact: { email: string | null; phoneNumber: string | null; englishName: string | null; userCategory: string | null } =
@@ -121,12 +146,7 @@ export class SejongAuthClient {
   /** SIS 인증: 학생 정보 + 연락처 + 학교 제공 코드 (grade·status 는 빈 문자열) */
   async authenticateSis(studentId: string, password: string, { includeRaw = false, includeExtra = false }: RawOption = {}): Promise<SejongSisAuthResult> {
     validateCredentials(studentId, password);
-    const jsonText = await this.fetchSisJson(studentId, password);
-    const userInfo = parseSisUserInfo(jsonText);
-    return {
-      success: true, ...userInfo, grade: '', status: '',
-      authenticatedAt: new Date(), rawJson: includeRaw ? jsonText : null, extra: includeExtra ? userInfo.extra : null,
-    };
+    return sisResultOf(await this.fetchSisJson(studentId, password), includeRaw, includeExtra);
   }
 
   /** SIS 학사 업무 기간 조회: 포털 로그인 > SIS 사용자 정보 > 메뉴 목록 > 화면 열기 > 목록 */
@@ -134,13 +154,14 @@ export class SejongAuthClient {
     studentId: string, password: string, { year, month = '' }: { year: number | string; month?: number | string },
   ): Promise<SisBusinessPeriod[]> {
     validateCredentials(studentId, password);
-    const yearText = String(year ?? '').trim();
-    const monthText = String(month ?? '').trim();
-    if (!SIS_YEAR_PATTERN.test(yearText) || !SIS_MONTH_PATTERN.test(monthText)) {
-      throw new SejongAuthError(ErrorCode.INVALID_INPUT, 'Year must be 4 digits and month 1-12 or empty');
-    }
+    const { yearText, monthText } = validateBusinessPeriodFilter({ year, month });
     const session = this.sessionFactory();
     await this.login(session, studentId, password, SIS_RETURN_URL);
+    return this.businessPeriodsWithSession(session, yearText, monthText);
+  }
+
+  /** 로그인된 세션 > SIS 사용자 정보 > 메뉴 목록 > 화면 열기 > 목록 */
+  private async businessPeriodsWithSession(session: Session, yearText: string, monthText: string): Promise<SisBusinessPeriod[]> {
     const userInfoJson = await this.fetchSisJsonWithSession(session);
     const userInfo = parseSisUserInfo(userInfoJson);
     const runValues = parseSisRunValues(userInfoJson);
@@ -239,6 +260,25 @@ export class SejongAuthClient {
     }
     throw new SejongAuthError(ErrorCode.CONNECTION_FAILED, `Max retry count exceeded : ${this.maxRetry}`);
   }
+}
+
+/** initUserInfo JSON > SIS 결과 */
+function sisResultOf(jsonText: string, includeRaw: boolean, includeExtra: boolean): SejongSisAuthResult {
+  const userInfo = parseSisUserInfo(jsonText);
+  return {
+    success: true, ...userInfo, grade: '', status: '',
+    authenticatedAt: new Date(), rawJson: includeRaw ? jsonText : null, extra: includeExtra ? userInfo.extra : null,
+  };
+}
+
+/** 연도 4자리, 월 1~12 또는 빈 값 (틀리면 요청 없이 INVALID_INPUT) */
+function validateBusinessPeriodFilter({ year, month = '' }: { year: number | string; month?: number | string }) {
+  const yearText = String(year ?? '').trim();
+  const monthText = String(month ?? '').trim();
+  if (!SIS_YEAR_PATTERN.test(yearText) || !SIS_MONTH_PATTERN.test(monthText)) {
+    throw new SejongAuthError(ErrorCode.INVALID_INPUT, 'Year must be 4 digits and month 1-12 or empty');
+  }
+  return { yearText, monthText };
 }
 
 /** 실행 파라미터 > addParam (JSON > URL 폼 인코딩 > Base64) */

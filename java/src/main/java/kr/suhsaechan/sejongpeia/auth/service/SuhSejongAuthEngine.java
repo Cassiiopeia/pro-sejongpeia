@@ -23,7 +23,7 @@ import kr.suhsaechan.sejongpeia.common.util.CommonUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 세종대학교 인증 엔진: 통합 인증, DHC(대양휴머니티칼리지) 인증, SIS(학사정보시스템) 인증
+ * 세종대학교 인증 엔진: 통합 인증, DHC(대양휴머니티칼리지) 인증, SIS(학사정보시스템) 인증, 학생 세션
  * 로그에는 학번만 남김 (이름·연락처 제외)
  */
 @Slf4j
@@ -80,8 +80,18 @@ public class SuhSejongAuthEngine {
     validateCredentials(studentId, password);
     log.info("[sejong auth] integrated auth started");
 
-    // 1. 포털 로그인 1회 + DHC에서 학생 정보·고전독서 (실패 시 예외)
-    SejongPortalSession session = portalClient.openSession(studentId, password);
+    // 1. 포털 로그인 1회 (실패 시 예외)
+    return authenticateWithSession(portalClient.openSession(studentId, password), shouldIncludeRaw, shouldIncludeExtra);
+  }
+
+  /** 포털 로그인 1회 > 여러 조회를 이어 하는 학생 세션 (학생 1명·흐름 1개용, 저장·스레드 공유 금지) */
+  public SejongStudentSession openSession(String studentId, String password) {
+    validateCredentials(studentId, password);
+    return new SejongStudentSession(this, portalClient.openSession(studentId, password));
+  }
+
+  // 로그인된 세션 > DHC(학생 정보·고전독서) > SIS(연락처) > 포털 메인(상위 소속)
+  SejongAuthResult authenticateWithSession(SejongPortalSession session, boolean shouldIncludeRaw, boolean shouldIncludeExtra) {
     SejongDhcAuthResult dhcResult = buildDhcResult(portalClient.fetchClassicStatusHtml(session), shouldIncludeRaw);
 
     // 2. 같은 세션으로 SIS 연락처 3개, 영어 이름, 사용자 구분 (실패해도 DHC 정보만으로 결과 반환)
@@ -150,14 +160,23 @@ public class SuhSejongAuthEngine {
   /** SIS 학사 업무 기간 조회: 포털 로그인 > SIS 사용자 정보 > 메뉴 목록 > 화면 열기 > 목록 (month 비우면 연간 전체, 요청 실패 시 재시도 없이 중단) */
   public List<SisBusinessPeriod> fetchSisBusinessPeriods(String studentId, String password, String year, String month) {
     validateCredentials(studentId, password);
+    String[] filter = validateBusinessPeriodFilter(year, month);
+    log.info("[sejong auth] SIS business periods started");
+    return businessPeriodsWithSession(sisClient.openSession(studentId, password), filter[0], filter[1]);
+  }
+
+  // 연도·월 검사 > [연도, 월] (틀리면 요청 없이 INVALID_INPUT)
+  String[] validateBusinessPeriodFilter(String year, String month) {
     String yearText = year == null ? "" : year.trim();
     String monthText = month == null ? "" : month.trim();
     if (!BUSINESS_PERIOD_YEAR.matcher(yearText).matches() || !BUSINESS_PERIOD_MONTH.matcher(monthText).matches()) {
       throw new SejongAuthException(SejongAuthErrorCode.INVALID_INPUT, "Year must be 4 digits and month 1-12 or empty");
     }
-    log.info("[sejong auth] SIS business periods started");
+    return new String[] {yearText, monthText.replaceFirst("^0+", "")};
+  }
 
-    SejongPortalSession session = sisClient.openSession(studentId, password);
+  // 로그인된 세션 > SIS 사용자 정보 > 메뉴 목록 > 화면 열기 > 목록
+  List<SisBusinessPeriod> businessPeriodsWithSession(SejongPortalSession session, String yearText, String monthText) {
     String userInfoJson = sisClient.fetchInitUserInfoJson(session);
     sisParser.ensureLoggedIn(userInfoJson);
     SisRunValues runValues = sisParser.parseRunValues(userInfoJson);
@@ -167,8 +186,7 @@ public class SuhSejongAuthEngine {
       throw new SejongAuthException(SejongAuthErrorCode.DATA_FETCH_FAILED,
           "SIS organization, user classification or menu code is missing");
     }
-    String listJson = sisClient.fetchBusinessPeriodsJson(session, runValues, schoolFields, yearText,
-        monthText.replaceFirst("^0+", ""));
+    String listJson = sisClient.fetchBusinessPeriodsJson(session, runValues, schoolFields, yearText, monthText);
     return sisParser.parseBusinessPeriods(listJson);
   }
 
@@ -208,6 +226,23 @@ public class SuhSejongAuthEngine {
   /** SIS 인증 (디버깅용 원본 JSON 포함) */
   public SejongSisAuthResult authenticateWithSISRaw(String studentId, String password) {
     return authenticateSis(studentId, password, true, false);
+  }
+
+  // 로그인된 세션 > DHC 결과
+  SejongDhcAuthResult dhcWithSession(SejongPortalSession session, boolean shouldIncludeRawHtml) {
+    return buildDhcResult(portalClient.fetchClassicStatusHtml(session), shouldIncludeRawHtml);
+  }
+
+  // 로그인된 세션 > sjpt SSO > initUserInfo JSON (로그인 상태 확인)
+  String sisJsonWithSession(SejongPortalSession session) {
+    String json = sisClient.fetchInitUserInfoJson(session);
+    sisParser.ensureLoggedIn(json);
+    return json;
+  }
+
+  // 로그인된 세션 > SIS 결과
+  SejongSisAuthResult sisWithSession(SejongPortalSession session, boolean shouldIncludeRawJson, boolean shouldIncludeExtra) {
+    return buildSisResult(sisJsonWithSession(session), shouldIncludeRawJson, shouldIncludeExtra);
   }
 
   /**

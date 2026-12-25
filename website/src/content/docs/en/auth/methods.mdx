@@ -95,6 +95,54 @@ Call it from the server only. Calling it directly from a browser or app exposes 
   </TabItem>
 </Tabs>
 
+## Several calls on one login (student session)
+
+`openSession` (Python `open_session`) returns a session that signed in to the portal once. Use it when you verify a student and then read another screen of the same student.
+
+| On the session | Java | Python | Node.js |
+|---|---|---|---|
+| Integrated, DHC, SIS login results | `authenticate`, `authenticateWithDHC`, `authenticateWithSIS` | `authenticate`, `authenticate_dhc`, `authenticate_sis` | `authenticate`, `authenticateDhc`, `authenticateSis` |
+| Academic business periods | `fetchSisBusinessPeriods(year, month)` | `fetch_sis_business_periods(year, month="")` | `fetchSisBusinessPeriods({ year, month })` |
+| SIS single sign-on (raw initUserInfo) | `signOnSis()` | `sign_on_sis()` | `signOnSis()` |
+| Your own request | `request(method, url, body, headers)` | `request(method, url, data=None, headers=None)` | `request(method, url, { body, headers })` |
+
+<Tabs syncKey="language">
+  <TabItem label="Java">
+    ```java
+    SejongStudentSession session = sejongAuthEngine.openSession(studentId, password);
+    SejongAuthResult result = session.authenticate();
+    session.signOnSis();
+    SejongSessionResponse page = session.request("GET", "https://sjpt.sejong.ac.kr/...", null, null);
+    ```
+  </TabItem>
+  <TabItem label="Python">
+    ```python
+    from sejongpeia import open_session
+
+    session = open_session(student_id, password)
+    result = session.authenticate()
+    session.sign_on_sis()
+    page = session.request("GET", "https://sjpt.sejong.ac.kr/...")
+    ```
+  </TabItem>
+  <TabItem label="Node.js">
+    ```javascript
+    import { openSession } from 'pro-sejongpeia';
+
+    const session = await openSession(studentId, password);
+    const result = await session.authenticate();
+    await session.signOnSis();
+    const page = await session.request('GET', 'https://sjpt.sejong.ac.kr/...');
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution">
+Use a session for one flow of one student, then drop it. Do not store or cache it, and never share it between users, requests or threads. The school server decides how long it lives and the library does not renew it: once it expires the step fails, so open a new session. The raw text of `signOnSis` holds session values and personal data, so do not log it.
+</Aside>
+
+`request` accepts only `https` URLs on `sejong.ac.kr` (anything else is `INVALID_INPUT`), does not retry, and returns 4xx and 5xx as responses. The session does not keep the password.
+
 ## Next
 
 - [Add student verification](../../guides/student-verification/): a club sign-up example

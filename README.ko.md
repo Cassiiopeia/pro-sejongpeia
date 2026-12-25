@@ -172,6 +172,8 @@ System.out.println(result.getName() + " " + result.getMajor() + " " + result.get
 > [!WARNING]
 > 포털은 비밀번호를 여러 번 틀리면 계정을 잠급니다. 라이브러리는 거부된 로그인을 재시도하지 않지만, 누구나 학번을 입력할 수 있는 서비스라면 **학번별 실패 횟수를 직접 제한**하세요. 잠긴 계정은 [포털에서 비밀번호를 재설정](https://portal.sejong.ac.kr/jsp/inquiry/pwinquiry.jsp)해야 풀립니다.
 
+같은 학생의 다른 화면을 두 번째 로그인 없이 읽으려면 `openSession`(Python `open_session`)으로 세션을 여세요: [학생 세션](https://cassiiopeia.github.io/pro-sejongpeia/auth/methods/).
+
 학번 인증은 브라우저에서 먼저 해 볼 수도 있습니다.
 
 <p align="center">

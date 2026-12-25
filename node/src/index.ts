@@ -2,10 +2,13 @@
 //   import { authenticate } from 'pro-sejongpeia';
 //   const result = await authenticate('21011234', 'password');
 import { SejongAuthClient } from './auth/client.js';
+import type { SejongStudentSession } from './auth/session.js';
 import type { RawOption, SejongAuthResult, SejongDhcAuthResult, SejongSisAuthResult, SisBusinessPeriod } from './auth/models.js';
 
 export { SejongAuthClient, type SejongAuthClientOptions } from './auth/client.js';
+export { SejongStudentSession } from './auth/session.js';
 export { ErrorCode, SejongAuthError } from './common/errors.js';
+export type { HttpResponse, RequestOptions } from './common/transport.js';
 export type * from './auth/models.js';
 export { SejongPublicData, type SejongPublicDataOptions } from './publicData/client.js';
 export type * from './publicData/models.js';
@@ -16,6 +19,10 @@ const defaultClient = new SejongAuthClient();
 /** 통합 인증 (기본 설정: 10초, 재시도 3회, 인증서 검증): SejongAuthClient.authenticate 와 같음 */
 export const authenticate = (studentId: string, password: string, options?: RawOption): Promise<SejongAuthResult> =>
   defaultClient.authenticate(studentId, password, options);
+
+/** 포털 로그인 1회 > 학생 세션 (SejongAuthClient.openSession 과 같음) */
+export const openSession = (studentId: string, password: string): Promise<SejongStudentSession> =>
+  defaultClient.openSession(studentId, password);
 
 /** SIS 학사 업무 기간 (로그인 필요): SejongAuthClient.fetchSisBusinessPeriods 와 같음 */
 export const fetchSisBusinessPeriods = (

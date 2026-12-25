@@ -16,6 +16,8 @@ The business periods operation returns a list, see `PORTAL_FLOW.md` step 2d for 
 
 Input check first: blank student id or password raises `INVALID_INPUT` before any network call.
 
+Student session (`openSession` / `open_session` / `openSession`): one portal login (`rtUrl` of the classic site), then the same session serves the integrated, DHC, SIS and business period calls, the SIS sign-on (raw `initUserInfo` JSON) and the caller's own requests. Own requests accept only `https` URLs on `sejong.ac.kr` (`INVALID_INPUT` otherwise), are sent once and return any status. The password is not kept. A session belongs to one student and one flow: never stored or shared between threads.
+
 ## Integrated result
 
 | Java / Node | Python | Type | Rule |
