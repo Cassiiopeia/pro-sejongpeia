@@ -1,6 +1,8 @@
 """학교 응답 행 읽기: 값 > 문자열·숫자 변환, 매핑에 안 쓴 필드 > extra, 응답 컨테이너 꺼내기 (모든 소스가 공유)"""
 
 import json
+import math
+import re
 from decimal import Decimal
 from typing import Any, Dict, List
 
@@ -9,6 +11,10 @@ EXTRA_DENYLIST = frozenset({
     "CD_ALIAS1", "CD_ALIAS2", "CD_ALIAS3", "CD_ALIAS1_ENG", "CD_ALIAS2_ENG", "CD_ALIAS3_ENG",
     "regname", "regid", "STACK_TRACE",
 })
+
+# 전체가 숫자인 글자만 (앞뒤 ASCII 공백 허용), 세 언어 같은 규칙
+NUMBER_PATTERN = re.compile(r"[ \t\r\n]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\r\n]*", re.ASCII)
+COUNT_MIN, COUNT_MAX = -2147483648, 2147483647
 
 
 def text_of(value: Any) -> str:
@@ -24,20 +30,17 @@ def text_of(value: Any) -> str:
     return str(value)
 
 
-def integer_of(value: Any) -> int:
-    """숫자로 읽을 수 없으면 0"""
-    try:
-        return int(float(value))
-    except (TypeError, ValueError, OverflowError):
-        return 0
-
-
 def decimal_of(value: Any) -> float:
-    """숫자로 읽을 수 없으면 0.0"""
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return 0.0
+    """전체가 유한한 숫자가 아니면 0.0"""
+    text = text_of(value)
+    number = float(text) if NUMBER_PATTERN.fullmatch(text) else 0.0
+    return number if math.isfinite(number) else 0.0
+
+
+def integer_of(value: Any) -> int:
+    """소수점 아래 버림, 숫자가 아니거나 32비트 정수를 넘으면 0"""
+    number = int(decimal_of(value))
+    return number if COUNT_MIN <= number <= COUNT_MAX else 0
 
 
 def object_of(value: Any) -> Dict[str, Any]:

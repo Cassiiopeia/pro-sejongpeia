@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * 학교 응답 행 읽기: 값 > 문자열 변환(null 은 빈 문자열), 매핑에 안 쓴 필드 > extra
@@ -18,6 +19,10 @@ final class PublicDataRowReader {
   private static final Set<String> EXTRA_DENY_LIST = Set.of(
       "CD_ALIAS1", "CD_ALIAS2", "CD_ALIAS3", "CD_ALIAS1_ENG", "CD_ALIAS2_ENG", "CD_ALIAS3_ENG",
       "regname", "regid", "STACK_TRACE");
+
+  // 전체가 숫자인 글자만 (앞뒤 ASCII 공백 허용), 세 언어 같은 규칙
+  private static final Pattern NUMBER_PATTERN =
+      Pattern.compile("[ \\t\\r\\n]*[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?[ \\t\\r\\n]*");
 
   private PublicDataRowReader() {
   }
@@ -30,23 +35,20 @@ final class PublicDataRowReader {
     return value.isValueNode() ? value.asText() : value.toString();
   }
 
-  /** 정수 변환 (빈 값·숫자 아님 > 0) */
+  /** 정수 변환 (소수점 아래 버림, 숫자가 아니거나 32비트 정수를 넘으면 0) */
   static int integer(JsonNode row, String fieldName) {
-    String value = text(row, fieldName).trim();
-    try {
-      return value.isEmpty() ? 0 : (int) Double.parseDouble(value);
-    } catch (NumberFormatException e) {
-      return 0;
-    }
+    double whole = (long) decimal(row, fieldName);
+    return whole >= Integer.MIN_VALUE && whole <= Integer.MAX_VALUE ? (int) whole : 0;
   }
 
+  /** 실수 변환 (전체가 유한한 숫자가 아니면 0.0) */
   static double decimal(JsonNode row, String fieldName) {
-    String value = text(row, fieldName).trim();
-    try {
-      return value.isEmpty() ? 0.0 : Double.parseDouble(value);
-    } catch (NumberFormatException e) {
+    String numberText = text(row, fieldName);
+    if (!NUMBER_PATTERN.matcher(numberText).matches()) {
       return 0.0;
     }
+    double number = Double.parseDouble(numberText.trim());
+    return Double.isFinite(number) ? number : 0.0;
   }
 
   /** 매핑에 쓰지 않은 필드 (null·빈 값·제외 목록 필드 뺌, 키 정렬) */

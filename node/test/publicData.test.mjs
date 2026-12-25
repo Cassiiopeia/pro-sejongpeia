@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SejongPublicData } from '../dist/esm/publicData/client.js';
 import { readFixture } from './helpers.mjs';
+import { toCount, toNumber } from '../dist/esm/publicData/rowReader.js';
 
 const readPublicFixture = (fileName) => readFixture(`public_data/${fileName}`);
 const toCamelCase = (name) => name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -112,4 +113,9 @@ test('concurrent calls with the same arguments share one request', async () => {
   assert.equal(requests.length, 1);
   assert.deepEqual(results[0], expected.campusPlaces);
   assert.deepEqual(results[2], expected.campusPlaces);
+});
+
+test('numbers are read the same way in every language', () => {
+  const rows = [['12abc', 0, 0], ['1e3', 1000, 1000], ['Infinity', 0, 0], ['1e10', 0, 1e10], ['NaN', 0, 0], [' 12.9 ', 12, 12.9]];
+  for (const [text, count, decimal] of rows) assert.deepEqual([toCount(text), toNumber(text)], [count, decimal], text);
 });

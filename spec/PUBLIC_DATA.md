@@ -51,6 +51,7 @@ SIS requests: `Content-Type` `sisTimetable.contentType`, `Accept` `jsonAccept`. 
 - Missing or null optional fields become an empty string (`0` for `views` and `total`, `0.0` for `latitude` and `longitude`). A row is never dropped, and one odd row never fails the whole list.
 - Only a missing or non-array **container** is a failure (`data`, `items`, `events`, `root`, `dl_*`). Dormitory notices are the exception: a missing `topList`, `list` or `totalCount` means no results (empty lists, total 0), because a search without matches is not an outage. An empty `root` array (no first row) is a failure for both dormitory sources, because the school always returns one row.
 - Scalar school values are converted to text (strings as they are, numbers in plain decimal form, booleans as `true` or `false`). `Term.year` and other mapped fields are always strings.
+- Numbers read from text (`views`, `total`, `latitude`, `longitude`): the whole text must be a number (optional sign, ASCII digits, optional fraction and exponent; surrounding spaces, tabs and line breaks allowed). Anything else (`12abc`, `NaN`, `Infinity`) or a value that is not finite gives 0. Counts drop the fraction (`1e3` is 1000) and give 0 outside the 32-bit signed range (`1e10` is 0).
 - A non-scalar value (object or array) inside `extra` becomes a compact JSON string (no spaces).
 
 ## Failure isolation and cache

@@ -9,6 +9,7 @@ import pytest
 
 from sejongpeia import SejongPublicData
 from sejongpeia.common.transport import HttpResponse
+from sejongpeia.public_data.row_reader import decimal_of, integer_of
 
 from conftest import read_expected, read_fixture
 
@@ -143,3 +144,10 @@ def test_upstream_failure_returns_empty_value(method_name, failure_name, caplog)
     else:
         assert result == []
     assert "secret internals" not in caplog.text
+
+
+@pytest.mark.parametrize("text, count, decimal", [
+    ("12abc", 0, 0.0), ("1e3", 1000, 1000.0), ("Infinity", 0, 0.0), ("1e10", 0, 1e10), ("NaN", 0, 0.0), (" 12.9 ", 12, 12.9),
+])
+def test_numbers_are_read_the_same_way_in_every_language(text, count, decimal):
+    assert (integer_of(text), decimal_of(text)) == (count, decimal)
