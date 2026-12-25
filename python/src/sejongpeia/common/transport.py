@@ -1,11 +1,12 @@
 """HTTP 세션: 인증 1회당 쿠키 저장소 1개, 포털 레거시 TLS, 리다이렉트 자동 (표준 라이브러리만)"""
 
+import http.client
 import http.cookiejar
 import socket
 import ssl
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Optional
 
 from .version import __version__
@@ -19,7 +20,7 @@ USER_AGENT = f"pro-sejongpeia-python/{__version__}"
 @dataclass(frozen=True)
 class HttpResponse:
     status: int
-    body: bytes
+    body: bytes = field(repr=False)  # 개인정보가 담길 수 있어 출력하지 않음
 
     @property
     def is_successful(self) -> bool:
@@ -40,7 +41,7 @@ def create_ssl_context(ssl_verification: bool) -> ssl.SSLContext:
 
 
 class UrllibSession:
-    """요청 1건: 상태 코드가 4xx·5xx 여도 예외 대신 HttpResponse, 시간 초과는 TimeoutError"""
+    """요청 1건: 상태 코드가 4xx·5xx 여도 예외 대신 HttpResponse, 시간 초과는 TimeoutError, 끊긴 응답은 OSError"""
 
     def __init__(self, ssl_context: ssl.SSLContext, timeout_seconds: float, user_agent: str):
         self._timeout_seconds = timeout_seconds
@@ -54,6 +55,12 @@ class UrllibSession:
     def request(self, method: str, url: str, *, data: Optional[bytes] = None,
                 headers: Optional[Dict[str, str]] = None) -> HttpResponse:
         request = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+        try:
+            return self._open(request)
+        except http.client.HTTPException as error:
+            raise OSError(f"Broken response : {type(error).__name__}") from error
+
+    def _open(self, request: urllib.request.Request) -> HttpResponse:
         try:
             with self._opener.open(request, timeout=self._timeout_seconds) as response:
                 return HttpResponse(status=response.status, body=response.read())

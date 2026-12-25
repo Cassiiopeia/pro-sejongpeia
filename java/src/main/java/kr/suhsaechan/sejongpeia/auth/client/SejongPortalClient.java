@@ -125,6 +125,9 @@ public class SejongPortalClient {
       }
 
       String html = response.body().string();
+      if (html.isEmpty()) {
+        throw new SejongAuthException(SejongAuthErrorCode.DATA_FETCH_FAILED, "Classic reading page is empty");
+      }
       log.debug("[sejong auth] classic reading page loaded : code={}, htmlLength={}", responseCode, html.length());
       return html;
     }

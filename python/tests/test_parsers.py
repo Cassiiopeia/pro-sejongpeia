@@ -68,3 +68,13 @@ def test_portal_login_result_matches_portal_screen(result_value, expected_code):
     with pytest.raises(SejongAuthError) as error:
         ensure_portal_login_accepted(body)
     assert error.value.code.value == expected_code
+
+
+def test_shared_answer_cases_for_tables_and_sis_json():
+    cases = read_expected("answer_cases.json")
+    records = parse_classic_reading(cases["emptyCell"]["html"]).to_dict()["exam_records"]
+    assert records == snake_case_keys(cases["emptyCell"]["examRecords"])
+    for body in cases["sisWithoutUserInfo"]["bodies"]:
+        with pytest.raises(SejongAuthError) as error:
+            parse_sis_user_info(body)
+        assert error.value.code == cases["sisWithoutUserInfo"]["error"]

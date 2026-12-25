@@ -227,6 +227,9 @@ public class SejongSisClient {
       }
 
       String json = response.body().string();
+      if (json.isEmpty()) {
+        throw new SejongAuthException(SejongAuthErrorCode.DATA_FETCH_FAILED, "initUserInfo response is empty");
+      }
       log.debug("[sejong auth] initUserInfo response : code={}, jsonLength={}", responseCode, json.length());
       return json;
     }

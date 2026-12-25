@@ -156,4 +156,6 @@ Sample: `fixtures/sis_user_info.json`, expected: `fixtures/expected_sis.json`.
 | englishName | `dm_UserInfo.INTG_ENG_NM` | `dm_UserInfoSch.NM_ENG` |
 | userCategory | `dm_UserInfoSch.USER_CLSF_CD_NM` | |
 
-Missing values are empty strings. Invalid JSON: `PARSE_ERROR`.
+Missing values are empty strings. Invalid JSON, or a `dm_UserInfo` that is missing or not an object: `PARSE_ERROR`.
+
+Answers every language must share are in `fixtures/answer_cases.json`: an empty table cell is an empty string and keeps its row, an empty `200` body is `DATA_FETCH_FAILED`, a response cut off while reading is `CONNECTION_FAILED`.

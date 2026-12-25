@@ -113,7 +113,7 @@ public class SejongClassicReadingParser {
     Elements rows = doc.select(EXAM_SELECTOR);
 
     for (Element row : rows) {
-      List<String> cols = row.select("td").eachText();
+      List<String> cols = cellTexts(row);
 
       if (cols.size() >= 6) {
         list.add(ClassicExamRecord.builder()
@@ -138,7 +138,7 @@ public class SejongClassicReadingParser {
     Elements rows = doc.select(SUBJECT_SUB_SELECTOR);
 
     for (Element row : rows) {
-      List<String> cols = row.select("td").eachText();
+      List<String> cols = cellTexts(row);
 
       if (cols.size() >= 5) {
         list.add(ClassicSubjectRecord.builder()
@@ -162,7 +162,7 @@ public class SejongClassicReadingParser {
     Elements rows = doc.select(CONTEST_SELECTOR);
 
     for (Element row : rows) {
-      List<String> cols = row.select("td").eachText();
+      List<String> cols = cellTexts(row);
 
       if (cols.size() >= 4) {
         list.add(ClassicContestRecord.builder()
@@ -185,7 +185,7 @@ public class SejongClassicReadingParser {
     Elements rows = doc.select(CURRICULUM_SELECTOR);
 
     for (Element row : rows) {
-      List<String> cols = row.select("td").eachText();
+      List<String> cols = cellTexts(row);
 
       if (cols.size() >= 5) {
         list.add(ClassicSubjectRecord.builder()
@@ -199,6 +199,11 @@ public class SejongClassicReadingParser {
     }
 
     return list;
+  }
+
+  /** 행의 칸 글자 (빈 칸도 빈 문자열로 유지) */
+  private List<String> cellTexts(Element row) {
+    return row.select("td").stream().map(Element::text).toList();
   }
 
   /** 리스트에서 안전하게 컬럼 값 추출 */

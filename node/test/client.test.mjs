@@ -88,3 +88,9 @@ test('sessionRequestRejectsAddressesOutsideTheSchool', async () => {
   }
   assert.deepEqual(sessions[0].requestedUrls, [LOGIN]);
 });
+
+test('sharedAnswerCasesForEmptyBody', async () => {
+  const cases = JSON.parse(readFixture('answer_cases.json'));
+  const { client } = clientWith({ [LOGIN]: [ok()], [CLASSIC_SSO]: [ok()], [CLASSIC_STATUS]: [ok('')] });
+  await rejectsWithCode(client.authenticateDhc('21011234', 'pw'), cases.emptyBody.error);
+});
