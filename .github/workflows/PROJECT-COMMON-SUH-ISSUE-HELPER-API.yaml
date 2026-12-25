@@ -71,10 +71,12 @@ jobs:
       - name: Check API response (use server-provided markdown only)
         id: check-response
         shell: bash
+        env:
+          API_CALL_BODY: ${{ steps.api-call.outputs.body }}
         run: |
           set -euo pipefail
           STATUS='${{ steps.api-call.outputs.status }}'
-          BODY='${{ steps.api-call.outputs.body }}'
+          BODY=''"${API_CALL_BODY}"''
           if [[ "${STATUS}" =~ ^2[0-9][0-9]$ ]]; then
             echo "API call successful (status: ${STATUS})"
             MARKDOWN=$(printf '%s' "${BODY}" | jq -e -r '.commentMarkdown')

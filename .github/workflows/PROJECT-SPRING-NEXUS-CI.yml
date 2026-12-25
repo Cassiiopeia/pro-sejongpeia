@@ -210,6 +210,10 @@ jobs:
     - name: Comment on PR (Failure)
       if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.report.outputs.overall_status == '❌ Failed'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ERRORS_BUILD_ERRORS: ${{ steps.errors.outputs.build_errors }}
+        ERRORS_TEST_ERRORS: ${{ steps.errors.outputs.test_errors }}
+        ERRORS_COMPILE_ERRORS: ${{ steps.errors.outputs.compile_errors }}
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         script: |
@@ -228,18 +232,18 @@ jobs:
           let errorDetails = '';
           
           // 컴파일 에러 추가
-          if ('${{ steps.errors.outputs.compile_errors }}') {
-            errorDetails += '${{ steps.errors.outputs.compile_errors }}\n\n';
+          if (process.env.ERRORS_COMPILE_ERRORS) {
+            errorDetails += process.env.ERRORS_COMPILE_ERRORS + '\n\n';
           }
           
           // 테스트 에러 추가  
-          if ('${{ steps.errors.outputs.test_errors }}') {
-            errorDetails += '${{ steps.errors.outputs.test_errors }}\n\n';
+          if (process.env.ERRORS_TEST_ERRORS) {
+            errorDetails += process.env.ERRORS_TEST_ERRORS + '\n\n';
           }
           
           // 빌드 에러 추가
-          if ('${{ steps.errors.outputs.build_errors }}') {
-            errorDetails += '${{ steps.errors.outputs.build_errors }}\n\n';
+          if (process.env.ERRORS_BUILD_ERRORS) {
+            errorDetails += process.env.ERRORS_BUILD_ERRORS + '\n\n';
           }
           
           const failureMessage = `## 🔧 CI Build Check

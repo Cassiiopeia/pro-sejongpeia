@@ -111,6 +111,8 @@ jobs:
 
     - name: Commit and Push Changes
       if: steps.changes.outputs.has_changes == 'true'
+      env:
+        BRANCH_REF: ${{ github.ref_name }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -134,7 +136,7 @@ jobs:
           else
             echo "⚠️ Push 실패, remote 변경사항 동기화 중..."
 
-            if git pull --rebase origin ${{ github.ref_name }}; then
+            if git pull --rebase origin "${BRANCH_REF}"; then
               echo "✅ Rebase 성공, 다시 push 시도..."
             else
               echo "❌ Rebase 실패, 충돌 해결 필요"
@@ -156,12 +158,14 @@ jobs:
 
     - name: Summary
       if: always()
+      env:
+        BRANCH_REF: ${{ github.ref_name }}
       run: |
         echo ""
         echo "🎉 버전 동기화 워크플로우 완료!"
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         echo "📝 트리거: ${{ github.event_name }}"
-        echo "🌿 브랜치: ${{ github.ref_name }}"
+        echo "🌿 브랜치: ${BRANCH_REF}"
         echo "📌 커밋: ${{ github.sha }}"
         echo "🕐 시간: $(date '+%Y-%m-%d %H:%M:%S UTC')"
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
