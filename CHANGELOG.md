@@ -1,7 +1,20 @@
 # Changelog
 
-**Current version:** 1.2.110  
-**Last updated:** 2026-12-19T07:27:58Z  
+**Current version:** 1.2.116  
+**Last updated:** 2026-12-25T02:26:02Z  
+
+---
+
+## [1.2.116] - 2026-12-25
+
+**PR:** #245  
+
+**Bug Fixes**
+- Java: the library no longer writes student ids to the log, and `toString()` of the authentication results and student info no longer contains student id, name, email, phone number or English name (#241). Getters and fields are unchanged.
+
+**Other**
+- Node: tests for the login cookie store (thanks @iannini25, #219)
+- Tests trimmed across the three languages; documentation site landing page redesign
 
 ---
 

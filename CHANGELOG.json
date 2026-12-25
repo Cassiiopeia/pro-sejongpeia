@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "lastUpdated": "2026-12-19T07:27:58Z",
-    "currentVersion": "1.2.110",
+    "lastUpdated": "2026-12-25T02:26:02Z",
+    "currentVersion": "1.2.116",
     "projectType": "spring",
-    "totalReleases": 37,
+    "totalReleases": 38,
     "projectTypes": [
       "spring",
       "python",
@@ -11,6 +11,34 @@
     ]
   },
   "releases": [
+    {
+      "version": "1.2.116",
+      "project_type": "spring",
+      "project_types": [
+        "spring",
+        "python",
+        "node"
+      ],
+      "date": "2026-12-25",
+      "pr_number": 245,
+      "raw_summary": "## Summary by CodeRabbit\n\n## Release Notes\n\n* **Bug Fixes**\n\n  * Java: the library no longer writes student ids to the log, and `toString()` of the authentication results and student info no longer contains student id, name, email, phone number or English name (#241). Getters and fields are unchanged.\n\n* **Other**\n\n  * Node: tests for the login cookie store (thanks @iannini25, #219)\n  * Tests trimmed across the three languages; documentation site landing page redesign",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "Java: the library no longer writes student ids to the log, and `toString()` of the authentication results and student info no longer contains student id, name, email, phone number or English name (#241). Getters and fields are unchanged."
+          ]
+        },
+        "other": {
+          "title": "Other",
+          "items": [
+            "Node: tests for the login cookie store (thanks @iannini25, #219)",
+            "Tests trimmed across the three languages; documentation site landing page redesign"
+          ]
+        }
+      },
+      "parse_method": "markdown"
+    },
     {
       "version": "1.2.110",
       "project_type": "spring",
