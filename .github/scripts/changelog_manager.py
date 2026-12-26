@@ -2,238 +2,219 @@
 """
 changelog_manager.py
 
-통합 체인지로그 매니저 스크립트.
+Unified changelog manager script.
 
-서브커맨드:
-  - update-from-summary: CodeRabbit Summary Markdown을 파싱하여 CHANGELOG.json 갱신
-  - generate-md        : CHANGELOG.json을 기반으로 CHANGELOG.md 재생성
-  - export             : 특정 버전의 릴리즈 노트를 생성하여 stdout 또는 파일로 저장
+Subcommands:
+  - update-from-summary: parse CodeRabbit Summary Markdown and update CHANGELOG.json
+  - generate-md        : regenerate CHANGELOG.md from CHANGELOG.json
+  - export             : build release notes for one version and write to stdout or a file
+  - release-pr-body    : save the body of the merged release PR of the running commit
+  - classify-bump      : decide the semver bump (major/minor/patch) from a list of commit subjects
 
-사용 예:
+Usage:
   python3 changelog_manager.py update-from-summary
   python3 changelog_manager.py generate-md
   python3 changelog_manager.py export --version 0.0.2 --output release_notes.txt
 
-입력 파일:
-  - pr_body.md: GitHub PR body (Markdown 형식)
+Input files:
+  - pr_body.md: GitHub PR body (Markdown)
 """
 
 from __future__ import annotations
 
 import argparse
 import html
+import io
 import json
 import os
 import re
+import subprocess
 import sys
 import traceback
+import urllib.request
+
+import release_notes
+from store_notes import note_groups, strip_release_frame
+
+# Keep emoji output from crashing a cp949 console
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
+# Used in the release step, so it must not crash on old installs without the i18n folder.
+# In that case it keeps the old Korean headers.
+try:
+    from i18n.messages import resolve_language, t
+except ImportError:  # pragma: no cover
+    def resolve_language():
+        return "ko"
+
+    def t(key, lang=None, **values):
+        return {"changelog.current_version": "현재 버전", "changelog.last_updated": "마지막 업데이트"}.get(key, key)
 
 
-# ----------------------------- 공통 유틸 -----------------------------
+# ----------------------------- Common utilities -----------------------------
 
 def _normalize_text(text: str) -> str:
-    """텍스트 정규화: HTML 엔티티 디코딩 및 공백 정리."""
+    """Normalize text: decode HTML entities and tidy whitespace."""
     return html.unescape(text).strip()
 
 
 def _clean_summary_noise(text: str) -> str:
     """
-    Summary 텍스트에서 불필요한 노이즈 제거.
+    Remove noise from the Summary text.
 
-    제거 대상:
-    1. HTML 주석 (<!-- ... -->)
-    2. CodeRabbit Tip 메시지
-    3. 남은 HTML 태그
-    4. 연속된 빈 줄
+    Removed:
+    1. HTML comments (<!-- ... -->)
+    2. CodeRabbit Tip messages
+    3. Leftover HTML tags
+    4. Runs of blank lines
     """
     if not text:
         return text
 
-    # 1. HTML 주석 제거
+    # 1. Remove HTML comments
     text = re.sub(r'<!--.*?-->', '', text, flags=re.DOTALL)
 
-    # 2. CodeRabbit Tip 줄 제거
+    # 2. Remove CodeRabbit Tip lines
     text = re.sub(r'^.*?✏️\s*Tip:.*$', '', text, flags=re.MULTILINE)
     text = re.sub(r'<sub>.*?Tip:.*?</sub>', '', text, flags=re.IGNORECASE | re.DOTALL)
     text = re.sub(r'^\s*Tip:.*$', '', text, flags=re.MULTILINE | re.IGNORECASE)
 
-    # 3. 남은 HTML 태그 제거
-    text = re.sub(r'<[^>]+>', '', text)
+    # 3. Remove leftover HTML tags
+    text = release_notes.strip_html_tags(text)
 
-    # 4. 연속된 빈 줄 정리 (3개 이상 → 2개)
+    # 4. Collapse blank lines (3 or more -> 2)
     text = re.sub(r'\n{3,}', '\n\n', text)
 
     return text.strip()
 
 
+# ----------------------- Per-language store notes ------------------------------
+#
+# Translation drafts are appended to the end of the PR body in this block. The Korean parser (_parse_summary_markdown)
+# and _clean_summary_noise strip HTML comments/tags and read items into categories,
+# so **this block must be cut off before parsing** or the translated lines leak into Korean categories.
+#
+#   <!-- projectops:store-notes -->
+#   <details><summary>Store release notes (translations)</summary>
+#
+#   **en-US**
+#   - Improved alerts
+#
+#   **ja-JP**
+#   - 通知を改善
+#
+#   </details>
+#   <!-- /projectops:store-notes -->
+STORE_NOTES_BLOCK_RE = re.compile(r'<!--\s*projectops:store-notes\s*-->(.*?)<!--\s*/projectops:store-notes\s*-->', re.DOTALL)
+STORE_NOTES_LOCALE_RE = re.compile(r'^\*\*([a-z]{2,3}(?:-[A-Za-z0-9]+)*)\*\*\s*$')
+
+
+def extract_store_notes(content: str) -> tuple[str, dict]:
+    """Cut the per-language notes block from the body: (body without block, {language: text}). No block -> body unchanged."""
+    if not content or 'projectops:store-notes' not in content:
+        return content, {}
+    notes: dict[str, str] = {}
+    for m in STORE_NOTES_BLOCK_RE.finditer(content):
+        inner = re.sub(r'</?details>|<summary>.*?</summary>', '', m.group(1), flags=re.DOTALL | re.IGNORECASE)
+        current, buf = None, []
+
+        def flush():
+            text = "\n".join(buf).strip()
+            if current and text:
+                notes[current] = text
+
+        for line in inner.splitlines():
+            head = STORE_NOTES_LOCALE_RE.match(line.strip())
+            if head:
+                flush()
+                current, buf = head.group(1), []
+            elif current is not None:
+                buf.append(line.rstrip())
+        flush()
+    return STORE_NOTES_BLOCK_RE.sub('', content).strip() + "\n", notes
+
+
 def _make_safe_key(title: str, idx: int) -> str:
-    """카테고리 제목을 안전한 키로 변환."""
+    """Category title -> safe key."""
     safe_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', title.lower()).strip('_')
     return safe_key if safe_key else f"category_{idx}"
 
 
-# ----------------------- Markdown 파서 (통합) -----------------------
+# ----------------------- Markdown parser (unified) -----------------------
+
+_BULLET_RE = re.compile(r'^(\s*)(?:[*+-]|\d+\.)\s+(.*)$')
+_BOLD_TITLE_RE = re.compile(r'^\*\*((?:(?!\*\*).)+)\*\*\s*:?$')
+
+def _note_lines(md_content: str) -> list[str]:
+    """Lines that are release notes: the marker block (whole text without one), no comments, tags or frame."""
+    notes = strip_release_frame(md_content, is_for_app_users=False)
+    return [line for line in _clean_summary_noise(notes).split('\n') if line.strip()]
+
 
 def _parse_summary_markdown(md_content: str) -> dict:
     """
-    Markdown 형식의 CodeRabbit Summary 파싱.
-
-    3단계 폴백 전략:
-    1. 정밀 파싱 (현재 CodeRabbit 형식)
-    2. 관대한 파싱 (형식 변형 대응)
-    3. 휴리스틱 파싱 (최후 수단)
-
-    예상 형식:
-    ## Summary by CodeRabbit
-
-    * **버그 수정**
-      * OCR 입력 처리 개선
-      * 빈 콘텐츠 응답 오류 감지 강화
-
-    * **Chores**
-      * 버전 0.1.39로 업그레이드
+    Release notes -> {key: {title, items}}; every note line becomes a title or an item.
+    Title: heading, bold line or bullet with indented bullets. Items before any title: empty title
     """
-    # 1단계: 정밀 파싱
-    detected = _parse_markdown_precise(md_content)
-    if detected:
-        print("  → 정밀 파서 성공")
-        return detected
+    lines = _note_lines(md_content)
+    groups: list[tuple[str, list[str]]] = []
+    for index, line in enumerate(lines):
+        bullet = _BULLET_RE.match(line)
+        is_indented = line[:1].isspace()
+        text = (bullet.group(2) if bullet else line).strip()
+        bold = _BOLD_TITLE_RE.match(text)
+        following = _BULLET_RE.match(lines[index + 1]) if index + 1 < len(lines) else None
+        if not is_indented and (bold or text.startswith('#')):
+            groups.append((bold.group(1).strip() if bold else text.lstrip('# '), []))
+        elif bullet and not is_indented and following and following.group(1):
+            groups.append((text, []))
+        elif not bullet and is_indented and groups and groups[-1][1]:
+            groups[-1][1][-1] += ' ' + text
+        else:
+            if not groups:
+                groups.append(('', []))
+            groups[-1][1].append(text)
 
-    # 2단계: 관대한 파싱
-    detected = _parse_markdown_lenient(md_content)
-    if detected:
-        print("  → 관대한 파서 성공")
-        return detected
-
-    # 3단계: 휴리스틱 파싱
-    detected = _parse_markdown_heuristic(md_content)
-    if detected:
-        print("  → 휴리스틱 파서 성공")
+    detected: dict[str, dict] = {}
+    for title, items in groups:
+        key = _make_safe_key(title, len(detected))
+        if key in detected and detected[key]['title'] != title:
+            key = f"{key}_{len(detected)}"
+        detected.setdefault(key, {'title': title, 'items': []})['items'].extend(items)
     return detected
 
 
-def _parse_markdown_precise(md_content: str) -> dict:
-    """
-    정밀 파서: 현재 CodeRabbit 형식에 최적화.
-
-    형식: * **카테고리**\n  * 항목
-    """
-    detected: dict[str, dict] = {}
-
-    # 패턴: * **카테고리** (bold, 들여쓰기 2칸)
-    pattern = r'\*\s*\*\*(.+?)\*\*\s*\n((?:\s{2}\*\s+.+(?:\n|$))*)'
-    matches = re.findall(pattern, md_content, re.MULTILINE)
-
-    for idx, (category_title, items_text) in enumerate(matches):
-        category_title = category_title.strip()
-
-        # 항목 추출: "  * 항목 내용"
-        items = re.findall(r'\s{2}\*\s+(.+)', items_text)
-        items = [item.strip() for item in items if item.strip()]
-
-        if not category_title and not items:
-            continue
-
-        safe_key = _make_safe_key(category_title, idx)
-        detected[safe_key] = {
-            'title': category_title,
-            'items': items,
-        }
-
-    return detected
+def _missing_note_lines(md_content: str, categories: dict) -> list[str]:
+    """Note lines that reached neither a title nor an item."""
+    kept = '\n'.join(text for group in categories.values() for text in [group['title'], *group['items']])
+    missing = []
+    for line in _note_lines(md_content):
+        bullet = _BULLET_RE.match(line)
+        text = (bullet.group(2) if bullet else line).strip()
+        bold = _BOLD_TITLE_RE.match(text)
+        text = bold.group(1).strip() if bold else text.lstrip('# ')
+        if text not in kept:
+            missing.append(text)
+    return missing
 
 
-def _parse_markdown_lenient(md_content: str) -> dict:
-    """
-    관대한 파서: 형식 변형에 대응.
-
-    지원:
-    - 들여쓰기 1~8칸 (탭 포함)
-    - bold 선택적 (**제목** 또는 제목)
-    - 다양한 리스트 마커 (*, -, +)
-    """
-    content = md_content.replace('\t', '    ')
-    detected: dict[str, dict] = {}
-
-    # 패턴: 카테고리 + 중첩 항목
-    pattern = r'(?:^|\n)([\*\-\+])\s*(\*\*)?([^\*\n]+?)(\*\*)?\s*\n((?:(?:^|\n)\s{1,8}[\*\-\+]\s+.+)*)'
-    matches = re.findall(pattern, content, re.MULTILINE)
-
-    for idx, (marker, bold_start, category_title, bold_end, items_text) in enumerate(matches):
-        category_title = category_title.strip()
-
-        # 항목 추출
-        items = re.findall(r'(?:^|\n)\s{1,8}[\*\-\+]\s+(.+)', items_text, re.MULTILINE)
-        items = [item.strip() for item in items if item.strip()]
-
-        if not category_title and not items:
-            continue
-
-        # 너무 긴 제목은 카테고리가 아님
-        if len(category_title) > 100:
-            continue
-
-        safe_key = _make_safe_key(category_title, idx)
-        detected[safe_key] = {
-            'title': category_title,
-            'items': items,
-        }
-
-    return detected
-
-
-def _parse_markdown_heuristic(md_content: str) -> dict:
-    """
-    휴리스틱 파서: 줄 단위로 카테고리/항목 추론.
-
-    규칙:
-    1. Bold 텍스트(**...**) → 카테고리
-    2. 들여쓰기 있는 줄 → 항목
-    """
-    lines = md_content.split('\n')
-    detected: dict[str, dict] = {}
-    current_key = None
-
-    for line in lines:
-        stripped = line.strip()
-
-        if not stripped or stripped.startswith('<!--') or stripped.startswith('##'):
-            continue
-
-        # Bold 텍스트 → 카테고리
-        bold_match = re.search(r'\*\*([^\*]+)\*\*', stripped)
-        if bold_match:
-            title = bold_match.group(1).strip()
-            title = re.sub(r'^[\*\-\+\d\.]+\s*', '', title).strip()
-
-            if title and len(title) < 100:
-                current_key = _make_safe_key(title, len(detected))
-                detected[current_key] = {'title': title, 'items': []}
-            continue
-
-        # 들여쓰기 있는 줄 → 항목
-        if line.startswith((' ', '\t')) and stripped:
-            item = re.sub(r'^[\*\-\+\d\.]+\s*', '', stripped).strip()
-            item = re.sub(r'<[^>]+>', '', item).strip()
-
-            if current_key and item and len(item) > 3:
-                detected[current_key]['items'].append(item)
-
-    # 빈 카테고리 제거
-    return {k: v for k, v in detected.items() if v.get('items')}
-
-
-# ------------------------ 서브커맨드 구현부 ------------------------
+# ------------------------ Subcommand implementations ------------------------
 
 def cmd_update_from_summary() -> int:
-    """pr_body.md에서 Markdown을 파싱하여 CHANGELOG.json 갱신."""
+    """Parse Markdown from pr_body.md and update CHANGELOG.json."""
     version = os.environ.get('VERSION')
     project_type = os.environ.get('PROJECT_TYPE')
-    # 멀티타입 — PROJECT_TYPES(csv) env가 있으면 배열로, 없으면 단수 키 fallback
+    # Multi-type: PROJECT_TYPES (csv) env -> array, else fall back to the singular key
     project_types_csv = os.environ.get('PROJECT_TYPES', '')
     project_types = [t.strip() for t in project_types_csv.split(',') if t.strip()]
     if not project_types and project_type:
         project_types = [project_type]
+    # Recording without VERSION leaves a version: null release that taints every later decision
+    if not version:
+        print("❌ The VERSION environment variable is required", file=sys.stderr)
+        return 1
     today = os.environ.get('TODAY')
     pr_number_raw = os.environ.get('PR_NUMBER')
     timestamp = os.environ.get('TIMESTAMP')
@@ -243,64 +224,85 @@ def cmd_update_from_summary() -> int:
     except ValueError:
         pr_number = None
 
-    # 입력 파일 찾기 (pr_body.md 우선, 폴백으로 summary_section.html)
-    input_file = None
-    for filename in ['pr_body.md', 'summary_section.html']:
-        if os.path.isfile(filename):
-            input_file = filename
-            break
+    # Find the input file.
+    # Check PR_BODY_PATH first: the workflow puts the temp file outside the working tree
+    # ($RUNNER_TEMP). At the repo root it would ride along with the release commit's git add -A
+    # and pollute the repo. Without the env, look in cwd as before (backward compatible).
+    candidates = []
+    env_path = os.environ.get('PR_BODY_PATH')
+    if env_path:
+        candidates.append(env_path)
+    candidates += ['pr_body.md', 'summary_section.html']
+
+    input_file = next((f for f in candidates if os.path.isfile(f)), None)
 
     if not input_file:
-        print("❌ 입력 파일을 찾을 수 없습니다 (pr_body.md 또는 summary_section.html)")
+        print(f"❌ Input file not found (paths checked: {', '.join(candidates)})")
         return 1
 
     try:
         with open(input_file, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        print(f"📄 입력 파일: {input_file}")
-        print(f"📝 파일 크기: {len(content)} bytes")
+        print(f"📄 Input file: {input_file}")
+        print(f"📝 File size: {len(content)} bytes")
 
-        # Markdown 파싱 (통합)
-        print("\n🔍 Markdown 파싱 시작...")
+        # Cut the per-language notes block before the Korean parser sees it
+        content, store_notes = extract_store_notes(content)
+        if store_notes:
+            print(f"🌐 Store notes by language: {', '.join(store_notes)}")
+
+        # Parse Markdown (unified)
+        print("\n🔍 Parsing Markdown...")
         categories = _parse_summary_markdown(content)
 
         parse_method = 'markdown' if categories else 'markdown_failed'
         if categories:
-            print(f"✅ 파싱 성공: {len(categories)}개 카테고리")
+            print(f"✅ Parsed: {len(categories)} categories")
         else:
-            print("⚠️ 파싱 실패, raw_summary만 저장")
+            print("⚠️ Parsing failed, saving raw_summary only")
+        missing = _missing_note_lines(content, categories) if categories else []
+        if missing:
+            # Shown on the workflow run page, so a lost line is noticed on release day
+            print(f"::warning title=Release notes::{len(missing)} line(s) missing from the CHANGELOG, first: {missing[0][:120]}")
 
-        # raw_summary 생성 (노이즈 제거)
+        # Build raw_summary (noise removed)
         raw_summary = _clean_summary_noise(content)
 
-        # 릴리즈 데이터 생성
+        # Build release data
         new_release = {
             "version": version,
-            "project_type": project_type,      # 기존 단수 키 — 유지 (하위 호환)
-            "project_types": project_types,    # 신규 멀티타입 배열
+            "project_type": project_type,      # old singular key, kept (backward compatible)
+            "project_types": project_types,    # new multi-type array
             "date": today,
             "pr_number": pr_number,
             "raw_summary": raw_summary,
             "parsed_changes": categories or {},
             "parse_method": parse_method,
         }
+        # Add the key only when translations exist; otherwise CHANGELOG.json keeps its current shape
+        if store_notes:
+            new_release["store_notes"] = store_notes
 
-        # 파싱 결과 출력
-        print("\n📊 파싱 결과:")
-        print(f"  - 파싱 방식: {parse_method}")
-        print(f"  - raw_summary 길이: {len(raw_summary)} 문자")
-        print(f"  - 파싱된 카테고리: {len(categories)}개")
+        # Print parse result
+        print("\n📊 Parse result:")
+        print(f"  - Parse method: {parse_method}")
+        print(f"  - raw_summary length: {len(raw_summary)} characters")
+        print(f"  - Parsed categories: {len(categories)}")
         for key, value in categories.items():
             title = value.get('title', key)
             items_count = len(value.get('items', []))
-            print(f"    • {title}: {items_count}개 항목")
+            print(f"    • {title}: {items_count} items")
 
-        # CHANGELOG.json 업데이트
+        # Update CHANGELOG.json
         try:
             with open('CHANGELOG.json', 'r', encoding='utf-8') as f:
                 changelog_data = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
+        except json.JSONDecodeError as e:
+            # Overwriting a broken file with an empty structure would erase history; stop so a person fixes it
+            print(f"❌ CHANGELOG.json is corrupted, not updating it (repair it manually): {e}", file=sys.stderr)
+            return 1
+        except FileNotFoundError:
             changelog_data = {
                 "metadata": {
                     "lastUpdated": timestamp,
@@ -312,40 +314,50 @@ def cmd_update_from_summary() -> int:
                 "releases": [],
             }
 
+        if not isinstance(changelog_data.get("metadata"), dict) or not isinstance(changelog_data.get("releases", []), list):
+            print("❌ CHANGELOG.json has an invalid structure, not updating it", file=sys.stderr)
+            return 1
+
         changelog_data["metadata"]["lastUpdated"] = timestamp
         changelog_data["metadata"]["currentVersion"] = version
         changelog_data["metadata"]["projectType"] = project_type
         changelog_data["metadata"]["projectTypes"] = project_types
-        changelog_data["metadata"]["totalReleases"] = len(changelog_data.get("releases", [])) + 1
-        changelog_data.setdefault("releases", []).insert(0, new_release)
+        # Replace the same version so reruns and PR updates give the same result (idempotent)
+        releases = [r for r in changelog_data.get("releases", [])
+                    if not (isinstance(r, dict) and str(r.get("version")) == str(version))]
+        releases.insert(0, new_release)
+        changelog_data["releases"] = releases
+        changelog_data["metadata"]["totalReleases"] = len(releases)
 
         with open('CHANGELOG.json', 'w', encoding='utf-8') as f:
             json.dump(changelog_data, f, indent=2, ensure_ascii=False)
 
-        print("\n✅ CHANGELOG.json 업데이트 완료!")
+        print("\n✅ CHANGELOG.json updated!")
         return 0
 
     except Exception as e:
-        print(f"❌ update-from-summary 실패: {e}")
+        print(f"❌ update-from-summary failed: {e}")
         traceback.print_exc()
         return 1
 
 
 def cmd_generate_md() -> int:
-    """CHANGELOG.json을 기반으로 CHANGELOG.md 재생성."""
+    """Regenerate CHANGELOG.md from CHANGELOG.json."""
     try:
         with open('CHANGELOG.json', 'r', encoding='utf-8') as f:
             data = json.load(f)
 
-        with open('CHANGELOG.md', 'w', encoding='utf-8') as f:
+        # Build everything in memory and write once so a mid-way exception does not truncate CHANGELOG.md
+        with io.StringIO() as f:
             f.write("# Changelog\n\n")
 
             metadata = data.get('metadata', {})
             current_version = metadata.get('currentVersion', 'Unknown')
             last_updated = metadata.get('lastUpdated', 'Unknown')
 
-            f.write(f"**Current version:** {current_version}  \n")
-            f.write(f"**Last updated:** {last_updated}  \n\n")
+            lang = resolve_language()
+            f.write(f"**{t('changelog.current_version', lang)}:** {current_version}  \n")
+            f.write(f"**{t('changelog.last_updated', lang)}:** {last_updated}  \n\n")
             f.write("---\n\n")
 
             for release in data.get('releases', []):
@@ -361,26 +373,18 @@ def cmd_generate_md() -> int:
                 parsed = release.get('parsed_changes') or {}
 
                 if parsed:
-                    # 구조화된 데이터 출력
-                    for _, items in parsed.items():
-                        if not items:
-                            continue
-                        if isinstance(items, dict) and 'items' in items:
-                            actual_items = items.get('items') or []
-                            title = items.get('title') or ''
-                        else:
-                            actual_items = items
-                            title = _normalize_text(_)
-
-                        f.write(f"**{title}**\n")
-                        for item in actual_items:
+                    # Structured data output
+                    for title, items in note_groups(parsed):
+                        if title:
+                            f.write(f"**{_normalize_text(title)}**\n")
+                        for item in items:
                             f.write(f"- {item}\n")
                         f.write("\n")
                 else:
-                    # 파싱 실패 시 raw_summary 출력
+                    # Parse failed: print raw_summary
                     raw_summary = release.get('raw_summary', '').strip()
                     if raw_summary:
-                        raw_summary = _clean_summary_noise(raw_summary)
+                        raw_summary = _clean_summary_noise(strip_release_frame(raw_summary, is_for_app_users=False))
                         if raw_summary:
                             f.write(raw_summary + "\n\n")
                         else:
@@ -390,20 +394,103 @@ def cmd_generate_md() -> int:
 
                 f.write("---\n\n")
 
-        print("✅ CHANGELOG.md 재생성 완료!")
+            with open('CHANGELOG.md', 'w', encoding='utf-8') as out:
+                out.write(f.getvalue())
+
+        print("✅ CHANGELOG.md regenerated!")
         return 0
 
     except Exception as e:
-        print(f"❌ CHANGELOG.md 생성 실패: {e}")
+        print(f"❌ Failed to generate CHANGELOG.md: {e}")
         traceback.print_exc()
         return 1
 
 
-def cmd_export_release_notes(version: str, output_path: str | None) -> int:
-    """CHANGELOG에서 해당 버전 릴리즈 노트를 생성."""
-    notes_text = ""
+# ----------------------- Release PR notes (second source of store notes) ---------
 
-    # 1) CHANGELOG.json 시도
+
+
+def cmd_release_pr_body(output_path: str) -> int:
+    """Body of the merged PR that brought GITHUB_SHA, the one into this branch first. Empty file when there is none."""
+    body = ""
+    try:
+        repository, sha = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]
+        request = urllib.request.Request(
+            f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repository}/commits/{sha}/pulls",
+            headers={"Accept": "application/vnd.github+json"})
+        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+        with urllib.request.urlopen(request, timeout=30) as response:
+            pulls = [pull for pull in json.load(response) if pull.get("merged_at")]
+        # The release branch may have any name: the PR into the running branch wins, any PR with notes is next
+        pulls.sort(key=lambda pull: pull["base"]["ref"] != os.environ.get("GITHUB_REF_NAME"))
+        body = next((pull["body"] for pull in pulls if release_notes.read(pull.get("body"))), "")
+    except Exception as e:
+        print(f"[warn] Could not read the release PR body: {e}", file=sys.stderr)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(body)
+    return 0
+
+
+# Commit titles shown to testers when nothing better exists
+MAX_FALLBACK_COMMITS = 10
+
+
+def read_release_summary(summary_file: str | None, *, is_for_app_users: bool) -> str:
+    """Release notes of a release PR body; empty when the body has no marker"""
+    if not summary_file or not os.path.isfile(summary_file):
+        return ""
+    with open(summary_file, "r", encoding="utf-8", errors="replace") as f:
+        body, _ = extract_store_notes(f.read())
+    found = release_notes.read(body)
+    if not found:
+        return ""
+    is_link_noise = is_for_app_users or found[0] in release_notes.GENERATED_BY_OTHER_TOOLS
+    return release_notes.public_notes(found[1], should_drop_links=is_link_noise)
+
+
+def _commit_titles_since_last_tag() -> list[str]:
+    """Tester lines of the commits since the previous release tag; empty without a tag or history"""
+    try:
+        from test_build_notes import collect_branch_changes
+        tag = subprocess.run(["git", "describe", "--tags", "--abbrev=0", "HEAD^"], capture_output=True,
+                             encoding="utf-8", errors="replace")
+        return collect_branch_changes(".", "HEAD", tag.stdout.strip())[:MAX_FALLBACK_COMMITS] if tag.returncode == 0 else []
+    except Exception as e:
+        print(f"[warn] Could not list the commits since the last tag: {e}", file=sys.stderr)
+        return []
+
+
+def _fallback_test_notes(version: str, summary_file: str | None, *, is_for_app_users: bool) -> tuple[str, str]:
+    """(notes, what they were made from) for a version with no CHANGELOG entry"""
+    summary = read_release_summary(summary_file, is_for_app_users=is_for_app_users)
+    if summary:
+        return summary, "the release PR notes"
+    titles = _commit_titles_since_last_tag()
+    if titles:
+        return "\n".join(f"- {title}" for title in titles), "the commit titles since the last tag"
+    return f"버전 {version} 업데이트\n앱 안정성 및 사용자 경험이 개선되었습니다.", "a fixed sentence"
+
+
+def _is_store_text_optional() -> bool:
+    """A TestFlight or internal-track run, or a run with a fixed text, needs no notes of its own"""
+    override = os.environ.get("INPUT_WHATS_NEW_OVERRIDE", "") + os.environ.get("STORE_WHATS_NEW_OVERRIDE", "")
+    # testflight_only is the old name of store_only
+    return os.environ.get("DEPLOY_MODE") in ("store_only", "testflight_only") or bool(override.strip())
+
+
+def cmd_export_release_notes(version: str, output_path: str | None, is_for_store: bool = False,
+                             platform: str | None = None, summary_file: str | None = None,
+                             is_user_notes_required: bool = False, is_for_repository: bool = False) -> int:
+    """Build the release notes for a version from CHANGELOG.
+
+    Without is_for_repository the text is taken to reach app users, so links and authors are removed
+    """
+    notes_text = ""
+    is_for_app_users = is_for_store or not is_for_repository
+
+    # 1) Try CHANGELOG.json
     try:
         if os.path.isfile('CHANGELOG.json'):
             with open('CHANGELOG.json', 'r', encoding='utf-8') as f:
@@ -414,21 +501,19 @@ def cmd_export_release_notes(version: str, output_path: str | None) -> int:
                 header = f"버전 {matched.get('version')} 업데이트\n\n"
                 parsed_changes = matched.get('parsed_changes') or {}
                 if parsed_changes:
-                    category_blocks: list[str] = []
-                    for _, value in parsed_changes.items():
-                        title = (value.get('title') or '').strip()
-                        items = [it for it in (value.get('items') or []) if it]
-                        if title and items:
-                            block = "**" + title + "**\n" + "\n".join("- " + it for it in items)
-                            category_blocks.append(block)
-                    body = "\n\n".join(category_blocks) if category_blocks else (matched.get('raw_summary') or '').strip()
+                    body = "\n\n".join(
+                        "\n".join(([f"**{title}**"] if title else []) + ["- " + item for item in items])
+                        for title, items in note_groups(parsed_changes))
                 else:
-                    body = (matched.get('raw_summary') or '').strip()
+                    body = ""
+                # Nothing structured: the stored summary, without the release PR frame
+                body = body or strip_release_frame(matched.get('raw_summary') or '', is_for_app_users=is_for_app_users)
                 notes_text = (header + (body or "")).strip()
-    except Exception:
-        pass
+    except Exception as e:
+        # Swallowing it hides the fallback reason; log only the reason to stderr and try the next path
+        print(f"[warn] Could not build notes from CHANGELOG.json, falling back: {e}", file=sys.stderr)
 
-    # 2) CHANGELOG.md 폴백
+    # 2) Fall back to CHANGELOG.md
     if not notes_text and os.path.isfile('CHANGELOG.md'):
         try:
             with open('CHANGELOG.md', 'r', encoding='utf-8') as f:
@@ -437,16 +522,34 @@ def cmd_export_release_notes(version: str, output_path: str | None) -> int:
             m = pattern.search(md)
             if m:
                 start = m.end()
-                next_m = re.search(r"^## \\[", md[start:], re.MULTILINE)
+                next_m = re.search(r"^## \[", md[start:], re.MULTILINE)
                 section = md[start: start + next_m.start()] if next_m else md[start:]
                 body = section.strip()
+                # Section separators (---) are not needed in store release notes
+                body = strip_release_frame(re.sub(r'\n*-{3,}\s*$', '', body), is_for_app_users=is_for_app_users)
                 notes_text = (f"버전 {version} 업데이트\n\n" + body).strip()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[warn] Could not build notes from CHANGELOG.md, falling back: {e}", file=sys.stderr)
 
-    # 3) 최종 폴백
-    if not notes_text:
-        notes_text = f"버전 {version} 업데이트\n앱 안정성 및 사용자 경험이 개선되었습니다."
+    # 3) Store text: the release notes of the release PR
+    if not notes_text and is_for_store:
+        notes_text = read_release_summary(summary_file, is_for_app_users=True)
+
+    # 4) Test builds (never a store): release PR notes > commit titles since the last tag > fixed sentence
+    if not notes_text and not is_for_store:
+        notes_text, source = _fallback_test_notes(version, summary_file, is_for_app_users=is_for_app_users)
+        print(f"::warning::v{version} has no CHANGELOG entry: the release notes are {source}", file=sys.stderr)
+
+    # Entries in CHANGELOG keep their links: they are removed here, on the way to app users
+    if is_for_app_users:
+        notes_text = release_notes.public_notes(notes_text, should_drop_links=True)
+
+    if is_for_store:
+        notes_text = _plain_for_store(notes_text, platform)
+        if not notes_text and is_user_notes_required and not _is_store_text_optional():
+            print(f"::error::v{version} has no release notes for users in CHANGELOG or in the release PR. "
+                  "Add release notes to the release PR or set STORE_WHATS_NEW_OVERRIDE.", file=sys.stderr)
+            return 1
 
     if output_path:
         with open(output_path, 'w', encoding='utf-8') as f:
@@ -456,22 +559,119 @@ def cmd_export_release_notes(version: str, output_path: str | None) -> int:
     return 0
 
 
+def _plain_for_store(notes_text: str, platform: str | None) -> str:
+    """Store "What's New" text. Empty when nothing is usable, so the workflow's own sentence is used."""
+    try:
+        from store_notes import plain_store_text
+        return plain_store_text(notes_text, platform)
+    except Exception as e:
+        print(f"[warn] Could not make plain store notes: {e}", file=sys.stderr)
+        return ""
+
+
+# --------------------- semver bump decision ----------------------------------
+#
+# Separate from release-notes rendering (the changelog_providers ladder). This only decides
+# "major, minor or patch" without building buckets or polishing text. Merging the two paths
+# would split release-note generation in two and cause drift.
+#
+# Looks only at the commit subject line (collection uses %s, so the body is unavailable). Conventional Commits item
+# 13 accepts the `!` marker alone as a breaking marker, so not supporting a BREAKING CHANGE footer is
+# a subset the standard allows.
+
+# tier-1: projectops convention "title : type[!] : text [URL]".
+# The colon before the type must be preceded by a space, so bare colons in the title ("v1:2") do not split it.
+_BUMP_TIER1_RE = re.compile(
+    r'^.+?\s:\s*(feat|fix|chore|docs|refactor|test)(!)?\s*:\s*.+$', re.IGNORECASE
+)
+# tier-2: Conventional Commits "type(scope)[!]: text".
+_BUMP_TIER2_RE = re.compile(
+    r'^(feat|fix|chore|docs|refactor|test|perf|style|build|ci)(?:\([^)]*\))?(!)?:\s*.+$', re.IGNORECASE
+)
+
+
+def classify_bump_level(lines: list[str]) -> str:
+    """Decide the semver bump from commit subjects by rule (deterministic, no AI).
+
+    - `!` marker after the type (both conventions) -> major (decided at once)
+    - feat type -> minor
+    - anything else (no match, free-form) -> patch
+    """
+    level = 'patch'
+
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line or '[skip ci]' in line or '[flow-back]' in line or line.startswith('Merge '):
+            continue
+
+        # Try tier-1 first: our convention with the title in front wins.
+        matched = _BUMP_TIER1_RE.match(line)
+        if matched:
+            commit_type, breaking = matched.group(1), matched.group(2)
+        else:
+            matched = _BUMP_TIER2_RE.match(line)
+            if not matched:
+                continue
+            commit_type, breaking = matched.group(1), matched.group(2)
+
+        if breaking:
+            return 'major'  # highest level, no need to look further
+        if commit_type.lower() == 'feat':  # case-insensitive
+            level = 'minor'
+
+    return level
+
+
+def cmd_classify_bump(commits_file: str) -> int:
+    """Read the commit list file and print the bump on the last stdout line.
+
+    If the file cannot be read it falls back to patch, so a failed decision never blocks a release.
+    """
+    try:
+        with open(commits_file, 'r', encoding='utf-8') as f:
+            commit_lines = [line.rstrip('\n').rstrip('\r') for line in f]
+    except Exception as e:
+        print(f"[warn] Could not read the commit list ({e}) — treating it as patch", file=sys.stderr)
+        commit_lines = []
+
+    print(classify_bump_level(commit_lines))
+    return 0
+
+
 # ------------------------------- CLI -------------------------------
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog='changelog_manager',
-        description='통합 체인지로그 매니저',
+        description='Unified changelog manager',
         add_help=True
     )
     sub = parser.add_subparsers(dest='command', required=True)
 
-    sub.add_parser('update-from-summary', help='PR body에서 CHANGELOG.json 갱신')
-    sub.add_parser('generate-md', help='CHANGELOG.json → CHANGELOG.md 생성')
+    sub.add_parser('update-from-summary', help='Update CHANGELOG.json from the PR body')
+    sub.add_parser('generate-md', help='Generate CHANGELOG.md from CHANGELOG.json')
 
-    p_export = sub.add_parser('export', help='특정 버전 릴리즈 노트 추출')
-    p_export.add_argument('--version', required=True, help='버전 번호')
-    p_export.add_argument('--output', help='출력 파일 경로 (없으면 stdout)')
+    p_export = sub.add_parser('export', help='Export release notes for a specific version')
+    p_export.add_argument('--version', required=True, help='Version number')
+    p_export.add_argument('--output', help='Output file path (stdout if omitted)')
+    p_export.add_argument('--store', action='store_true',
+                          help='Plain user-facing lines for a store; empty when there are none')
+    p_export.add_argument('--platform', choices=['ios', 'play'],
+                          help='With --store: leave out lines naming the other platform')
+
+    p_export.add_argument('--for-repository', action='store_true',
+                          help='For a GitHub release: keep links and names (default: removed, safe for app users)')
+    p_export.add_argument('--summary-file', help='With --store: release PR body used when CHANGELOG has no entry for the version')
+    p_export.add_argument('--require-user-notes', action='store_true',
+                          help='With --store: fail when no user-facing line is left (store_only and override runs pass)')
+
+    p_body = sub.add_parser('release-pr-body', help='Save the body of the merged release PR of this commit (env: GITHUB_*, GH_TOKEN)')
+    p_body.add_argument('--output', required=True, help='Output file path (empty file when there is no PR)')
+
+    p_classify_bump = sub.add_parser(
+        'classify-bump', help='Decide the semver bump (major/minor/patch) from a commit list')
+    p_classify_bump.add_argument(
+        '--commits-file', required=True, help='File of commit subjects (one per line)')
 
     args = parser.parse_args(argv)
 
@@ -480,7 +680,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == 'generate-md':
         return cmd_generate_md()
     if args.command == 'export':
-        return cmd_export_release_notes(args.version, args.output)
+        return cmd_export_release_notes(args.version, args.output, args.store, args.platform,
+                                        args.summary_file, args.require_user_notes, args.for_repository)
+    if args.command == 'release-pr-body':
+        return cmd_release_pr_body(args.output)
+    if args.command == 'classify-bump':
+        return cmd_classify_bump(args.commits_file)
     return 2
 
 

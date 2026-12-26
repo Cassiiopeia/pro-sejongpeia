@@ -73,11 +73,7 @@ jobs:
             echo "already_found=true" >> $GITHUB_OUTPUT
           else
             echo "🗑️ PR #$PR_NUMBER 본문 초기화 중..."
-            curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-                 -H "Content-Type: application/json" \
-                 -X PATCH \
-                 -d '{"body": ""}' \
-                 "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
+            echo "PR body is left as it is: notes are added, nothing is erased"
             echo "✅ PR 본문 초기화 완료"
             echo "already_found=false" >> $GITHUB_OUTPUT
           fi
@@ -403,7 +399,7 @@ jobs:
           python3 .github/scripts/changelog_manager.py update-from-summary
 
           echo "📄 CHANGELOG.md 재생성 중..."
-          python3 .github/scripts/changelog_manager.py generate-md
+          REPO_LANG=en python3 .github/scripts/changelog_manager.py generate-md
 
       - name: 변경사항 커밋 및 푸시
         run: |
