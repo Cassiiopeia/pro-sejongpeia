@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate Branch & Commit Comment
-        uses: Cassiiopeia/github-issue-helper@5879bf90c30d0ec652d1c4c2020309519c1e15fd # deploy
+        uses: Cassiiopeia/github-issue-helper@ad016ffd2c4e7ed3e2122c3c42d7426265373235 # deploy
         with:
           # 토큰: PAT이 설정되어 있으면 PAT 사용, 없으면 GITHUB_TOKEN fallback
           token: ${{ secrets._GITHUB_PAT_TOKEN || secrets.GITHUB_TOKEN }}
